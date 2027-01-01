@@ -3254,6 +3254,97 @@ The other steps take about as long as they did.
   application that needs it.
 - **CDO in the browser.** It would need a server between the two. Vellum works in the browser already.
 
+## Dependable shared editing, and EMFStore in the browser
+
+Stage 46 made a CDO server easy to start with. Stage 47 is about the days when something goes wrong: the connection drops, the program crashes, the server stops answering. Most of the
+work below that is done: Bindery connects again by itself, takes the user's locks again and can keep uncommitted changes in a file. Vernacular shows none of it yet. Stage 48 brings a server that
+desktop users already have to the browser.
+
+### Stage 47: dependable CDO editing
+
+#### Loose ends first
+
+- **Access keys.** Some English File menu items share one, such as Save on Server... and Open from Server.... Each item of a menu gets one of its own, and the test that checks the German menus checks
+  the English ones too.
+- **Athenaeum's rule messages** become keys with German texts, as Librarian's are.
+- **A generated CDO application is used in a test.** Today the test starts one and looks for errors. It will also store a model on a development server and open it again.
+- **Bindery's location dialog** gets a name for its tree, which screen readers need, and texts that can be translated, with German ones. Today its title, labels and buttons are English in every language.
+
+#### A lost connection
+
+Bindery tells listeners when a document's connection is lost, and when it is back and the document has caught up (`connectionChanged`). The user can go on editing meanwhile.
+
+- **A bar says so.** At the top of the navigator, tables, forms and diagrams of that model: "The connection to the server is lost. You can keep editing until it is back." It goes away by itself. A short
+  interruption shouldn't make it flash, so it shows only after two seconds without a connection.
+- **Connect Now,** a link in the bar, tries at once. Bindery tries by itself, at most 30 seconds apart, but it stops when the server refuses the password it remembers, and asks for one only when the user does something that needs the server.
+- **Commands follow.** Lock, Unlock, the branch commands and History are disabled with that reason, as what a server lacks is already. Commit and Save stay: they try to connect too, and keep the changes if that fails. Rollback works without the server.
+- **Lost locks get a bar of their own.** The server releases a user's locks when the connection goes, and Bindery takes them again unless somebody else was faster (`locksLost`). The bar then names the
+  objects, up to three and the number of the others, and stays until the user closes it, since they may be editing those objects. **Show** selects the first one in the navigator.
+- **Accessible.** The bar is text, not only a color, in both themes and in German. Screen readers hear it when it appears. It never takes the focus.
+
+`ModelDocument` passes both events on, on the display thread, as `DocumentListener.connectionChanged` and `locksLost`, so an application can show them its own way.
+
+#### No freezing
+
+A request that is under way when the server goes away waits for Net4j's whole timeout, 10 seconds, and the window with it. Bindery ends such a request once the connection is known to be lost, with the error for a lost
+connection (EDOC-602). That leaves a server that stays connected and doesn't answer, where only the timeout can tell; such a request goes on waiting for it. A test stops a server in the middle of a request and measures both cases.
+
+#### Changes that arrive while a view reads
+
+CDO brings in other users' commits on a thread of its own, while views, validation and labels read the same objects on the display thread. EMF's lists aren't made for that. One of stage 46's tests failed this way, in the
+test's own code; no view has been seen to. So the first step is to find out:
+
+1. A test commits many changes from one user while the other's navigator, a table and a form are open, expanded and refreshed without a pause, for both generated and dynamic models.
+2. If nothing fails, the test stays and this item is done.
+3. If something does, the change has to be applied while the display thread waits, in Bindery's engine rather than in each view. How it does that without the two threads waiting for each other is decided then, with what the
+   test shows.
+
+#### After a crash
+
+Bindery's CDO engine can keep a document's uncommitted changes in a file, written within about two seconds of each change (EDOC-409). Vernacular turns that on for every application with shared models.
+
+- **Where.** In the workspace's metadata, in a folder of `com.humanfactor.emf.vernacular.cdo.ui`, readable only by the user where the file system supports it. The file goes once there is nothing uncommitted.
+- **Opening the model again** asks: "{model} has changes from {time} that weren't committed." with **Restore Edits**, **Discard Edits** and **Cancel**. Cancel doesn't open the model and keeps the file. The question
+  is asked through `Interaction`, like the others, so an application can replace it.
+- **What restored changes are.** Uncommitted ones, as before the crash, without the undo history. What another user changed meanwhile is a conflict, and goes to the usual dialog. Locks aren't taken again.
+- **Turning it off.** The file isn't encrypted, and it holds every value that changed, also those of features marked private. A product with confidential models sets
+  `com.humanfactor.emf.vernacular.cdo.ui/keepUnsavedEdits=false` in its `plugin_customization.ini`. The operators' guide says where the files are.
+- **Problem reports** never include these files.
+
+#### Librarian and the guide
+
+"Two librarians, one library" goes on with a server that is stopped and started again, and a Librarian that is killed and gets its changes back. Tests do the same.
+
+#### Left out
+
+- **Recovery for the other engines.** Vellum, EMFStore and CDO's offline mode keep saved changes in a local copy already; only changes since the last Save are lost there. Files have no recovery either.
+- **Working on through a long outage.** Uncommitted changes wait in memory and in the recovery file. Who often works without a connection should use offline work instead.
+
+### Stage 48: EMFStore in the browser
+
+Bindery has an EMFStore engine for browsers since January 2027. It opens the projects that desktop users work on, with Commit, Update, Sync, conflicts and, with a storage, copies on the device. Vernacular's browser side knows only
+Vellum servers.
+
+- **The same menus.** An EMFStore model has Commit..., Update, Sync..., Resolve Conflicts..., Checkout and the overlays that a Vellum model has. What an engine doesn't offer is disabled, with the reason, as on the
+  desktop: branches, and creating a project, which stays on the desktop.
+- **`EmfStoreServers`**, from `@humanfactor/vernacular-web/emfstore`, is to EMFStore what `VellumServers` is to Vellum: one sign-in per server with `<vn-app>`'s dialog, copies on the device, and the address of each server's web interface, which has a port of its own
+  that only the application knows. Its packages are optional, so an application without EMFStore installs nothing of it.
+- **Offline.** Copies are kept on the device. Without a connection nobody can sign in, so the page remembers the user's name, never the password, and shows that user's copies. A model that another tab has open is shown read-only, after asking (EDOC-112).
+- **Business keys** (Bindery). The browser's EMFStore engine checks key policies before Commit and when changes come together, as its Vellum engine does, with the same classes. Vernacular's dialog for duplicates, with Combine, then works unchanged.
+- **Version history** comes last, because it needs more than Bindery: EMFStore's interface for web clients serves only the newest version. Three steps, each of use to the next:
+  1. EMFStore: the interface lists a project's versions, with author, time and message, and serves the model as of one of them, to users who may read the project.
+  2. Bindery: `EDocumentHistory` on the browser's EMFStore engine, as on its Vellum engine.
+  3. Vernacular: the History view and Compare work on it without changes of their own.
+
+  The rest of the stage doesn't wait for it. Until then History is disabled, with the reason.
+- **Librarian** in the browser takes an EMFStore server beside its Vellum one. A test in CI starts a real server, fills it from the desktop, and has a desktop user and a browser user change one library: a change each way, a conflict, a duplicate ISBN, and a change made offline.
+
+#### Left out
+
+- **Branches on EMFStore,** which have been left out on the desktop too.
+- **Attachments in the browser on EMFStore.** Bindery's engine doesn't carry their content yet.
+- **Creating EMFStore projects in the browser.** It needs a change in the server's web interface, and few users need it: a project is made once.
+
 ## Decisions
 
 - **Object actions are headless, with two user interface layers**: JFace actions in context
