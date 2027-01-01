@@ -9,5 +9,7 @@ Require-Bundle: librarian,
  librarian.shared,
  com.humanfactor.emf.vernacular.app.ui,
  org.eclipse.ui,
- org.eclipse.core.runtime
+ org.eclipse.core.runtime,
+ org.eclipse.e4.core.services
+Import-Package: org.osgi.service.event
 Bundle-ActivationPolicy: lazy

@@ -12,6 +12,7 @@ package onserver;
 import java.util.List;
 
 import org.eclipse.core.runtime.Platform;
+import org.eclipse.e4.core.services.events.IEventBroker;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.edit.command.AddCommand;
@@ -35,6 +36,8 @@ import com.humanfactor.emf.vernacular.examples.generated.library.shared.LibraryM
  */
 public class UseServer implements IStartup {
 
+	private static final String DONE = "librarian/on/server/DONE";
+
 	@Override
 	public void earlyStartup() {
 		String server = System.getProperty("server");
@@ -55,9 +58,22 @@ public class UseServer implements IStartup {
 				e.printStackTrace(System.out);
 			} finally {
 				document.close();
-				PlatformUI.getWorkbench().close();
+				closeAfterStartup();
 			}
 		});
+	}
+
+	/**
+	 * Closes the application once Eclipse's event thread has told everybody that it
+	 * has started. That goes on while the window is open already, and logs an error
+	 * when the display goes meanwhile. Events are delivered in order, so one sent
+	 * now comes after it.
+	 */
+	private static void closeAfterStartup() {
+		IEventBroker events = PlatformUI.getWorkbench().getService(IEventBroker.class);
+		events.subscribe(DONE, event -> PlatformUI.getWorkbench().getDisplay()
+				.asyncExec(() -> PlatformUI.getWorkbench().close()));
+		events.post(DONE, null);
 	}
 
 	private static void store(ModelDocument document, URI uri) {
