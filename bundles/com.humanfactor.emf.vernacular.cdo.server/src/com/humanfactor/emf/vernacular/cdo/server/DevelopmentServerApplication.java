@@ -85,11 +85,9 @@ public final class DevelopmentServerApplication implements IApplication {
 			arguments = Arguments.parse((String[]) context.getArguments().get(IApplicationContext.APPLICATION_ARGS));
 			server = DevelopmentServer.start(arguments.folder(), arguments.port(), arguments.repository());
 		} catch (IllegalArgumentException e) {
-			System.err.println(e.getMessage() + "\n\n" + USAGE);
-			return 2;
+			return refuse(2, e.getMessage() + "\n\n" + USAGE);
 		} catch (IOException e) {
-			System.err.println("The server didn't start. " + e.getMessage());
-			return 1;
+			return refuse(1, "The server didn't start. " + e.getMessage());
 		}
 		Thread stop = new Thread(server::close, "Stop the CDO server");
 		Runtime.getRuntime().addShutdownHook(stop);
@@ -101,6 +99,13 @@ public final class DevelopmentServerApplication implements IApplication {
 		Runtime.getRuntime().removeShutdownHook(stop);
 		server.close();
 		return EXIT_OK;
+	}
+
+	private static Integer refuse(int code, String why) {
+		System.err.println(why);
+		// Or Eclipse's launcher says in a window that the program failed.
+		System.setProperty("eclipse.exitdata", "");
+		return code;
 	}
 
 	@Override
