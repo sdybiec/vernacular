@@ -34,6 +34,9 @@ public final class Messages extends NLS {
 	public static String RepositoryInformationDialog_table;
 	public static String RepositoryInformationDialog_title;
 	public static String RepositoryInformationDialog_yes;
+	public static String SharedModels_addRepository;
+	public static String SharedModels_addRepositoryFailed;
+	public static String SharedModels_addRepositoryTitle;
 	public static String SharedModels_commit;
 	public static String SharedModels_commitFailed;
 	public static String SharedModels_discard;
@@ -45,14 +48,17 @@ public final class Messages extends NLS {
 	public static String SharedModels_noBranches;
 	public static String SharedModels_noHistory;
 	public static String SharedModels_noRepository;
+	public static String SharedModels_notAnAddress;
 	public static String SharedModels_notASharedModel;
 	public static String SharedModels_notLockedByYou;
 	public static String SharedModels_openShared;
+	public static String SharedModels_repositoryAddress;
 	public static String SharedModels_repositoryFailed;
 	public static String SharedModels_repositoryInformation;
 	public static String SharedModels_resolveConflicts;
 	public static String SharedModels_resolveFailed;
 	public static String SharedModels_rollback;
+	public static String SharedModels_saveOnServer;
 	public static String SharedModels_unlock;
 
 	static {

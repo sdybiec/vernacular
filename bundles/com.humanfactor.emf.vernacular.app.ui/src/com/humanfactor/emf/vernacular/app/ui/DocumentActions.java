@@ -67,6 +67,9 @@ public class DocumentActions {
 	private final List<IAction> saveActions = new ArrayList<>();
 	private final List<IAction> menuActions = new ArrayList<>();
 	/** Once added, or {@code null}. */
+	private IAction commitAction;
+	private IAction resolveConflictsAction;
+	/** Once added, or {@code null}. */
 	private BranchActions branchActions;
 
 	private final DocumentListener listener = new DocumentListener() {
@@ -160,6 +163,69 @@ public class DocumentActions {
 	}
 
 	/**
+	 * Adds Commit to the save actions, once: with several kinds of servers, each
+	 * has a Commit of its own, and the one shown runs whichever is enabled for
+	 * the open model.
+	 */
+	public void addCommitAction(IAction action) {
+		commitAction = addSharedAction(commitAction, action);
+	}
+
+	/** Adds Resolve Conflicts... to the save actions, once, as {@link #addCommitAction} does Commit. */
+	public void addResolveConflictsAction(IAction action) {
+		resolveConflictsAction = addSharedAction(resolveConflictsAction, action);
+	}
+
+	/** Adds Rollback to the save actions, right after Commit. */
+	public void addRollbackAction(IAction action) {
+		// Not found is -1, which puts it first.
+		saveActions.add(saveActions.indexOf(commitAction) + 1, Objects.requireNonNull(action, "action"));
+	}
+
+	private IAction addSharedAction(IAction shown, IAction action) {
+		if (shown == null) {
+			addSaveAction(action);
+			return action;
+		}
+		if (shown instanceof SharedAction shared) {
+			shared.add(action);
+			return shared;
+		}
+		SharedAction shared = new SharedAction(shown);
+		shared.add(action);
+		saveActions.set(saveActions.indexOf(shown), shared);
+		return shared;
+	}
+
+	/** One menu item for the same action of several kinds of servers, of which the open model is on one. */
+	private static final class SharedAction extends Action {
+
+		private final List<IAction> actions = new ArrayList<>();
+
+		SharedAction(IAction first) {
+			super(first.getText());
+			setId(first.getId());
+			setImageDescriptor(first.getImageDescriptor());
+			add(first);
+		}
+
+		void add(IAction action) {
+			actions.add(Objects.requireNonNull(action, "action"));
+			action.addPropertyChangeListener(event -> update());
+			update();
+		}
+
+		private void update() {
+			setEnabled(actions.stream().anyMatch(IAction::isEnabled));
+		}
+
+		@Override
+		public void run() {
+			actions.stream().filter(IAction::isEnabled).findFirst().ifPresent(IAction::run);
+		}
+	}
+
+	/**
 	 * Adds File &gt; History after the save actions added so far, once: every
 	 * kind of server an application offers may ask for it. An application
 	 * without one doesn't show it, since its models have no history.
@@ -225,6 +291,25 @@ public class DocumentActions {
 	 */
 	public boolean open(URI uri) {
 		return confirmDiscard() && openAt(uri);
+	}
+
+	/**
+	 * Saves the model at a URI, as Save As... does once the user has chosen it,
+	 * reporting a failure. A name without one of the model's file extensions
+	 * gets the first.
+	 *
+	 * @return whether it was saved
+	 */
+	public boolean saveAs(URI uri) {
+		String name = uri.lastSegment();
+		URI target = extensions.isEmpty() || name == null || extensions.stream().anyMatch(e -> name.endsWith("." + e))
+				? uri
+				: uri.trimSegments(1).appendSegment(name + "." + extensions.get(0));
+		if (!report(Messages.DocumentActions_saveFailed, document.saveAs(target))) {
+			return false;
+		}
+		remember(target);
+		return true;
 	}
 
 	/**
@@ -500,8 +585,8 @@ public class DocumentActions {
 
 	private void saveAs() {
 		URI uri = interaction.chooseToSave(shell.getShell(), extensions, document.getURI());
-		if (uri != null && report(Messages.DocumentActions_saveFailed, document.saveAs(uri))) {
-			remember(uri);
+		if (uri != null) {
+			saveAs(uri);
 		}
 	}
 

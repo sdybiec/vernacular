@@ -156,6 +156,23 @@ class ValidationTrackerTest {
 				"diagnostic blank 4->0", "severity blank 4->0", "severity library 4->0"), events);
 	}
 
+	/** As a shared model's objects do when it moves to another branch. */
+	@Test
+	void untrackingForgetsWhatLeftWithoutSayingSo() {
+		EObject blank = m.newBook("");
+		m.books(library).add(blank);
+		tracker.track(library);
+		library.eSetDeliver(false);
+		m.books(library).remove(blank);
+		library.eSetDeliver(true);
+		assertEquals(List.of(blank), tracker.getObjectsWithProblems());
+
+		tracker.untrack(library);
+
+		assertEquals(List.of(), tracker.getObjectsWithProblems());
+		assertFalse(tracker.isTracked(blank));
+	}
+
 	@Test
 	void siblingRulesOnTheContainerFollowChildChanges() {
 		tracker.track(library);

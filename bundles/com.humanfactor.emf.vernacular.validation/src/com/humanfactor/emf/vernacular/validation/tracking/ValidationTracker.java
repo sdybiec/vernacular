@@ -148,6 +148,12 @@ public final class ValidationTracker {
 		for (EObject top : topObjects(root)) {
 			removeSubtree(top);
 		}
+		if (roots.isEmpty()) {
+			// What left the model without a notification, as when a shared model moves to another branch.
+			for (EObject left : List.copyOf(nodes.keySet())) {
+				remove(left);
+			}
+		}
 	}
 
 	/**
@@ -471,20 +477,8 @@ public final class ValidationTracker {
 		List<EObject> removed = new ArrayList<>();
 		for (Iterator<EObject> it = EcoreUtil.getAllContents(List.of(top), false); it.hasNext();) {
 			EObject object = it.next();
-			Node node = nodes.remove(object);
-			if (node != null) {
-				pending.remove(object);
-				stale.remove(object);
-				if (node.watch != null) {
-					node.watch.stop();
-				}
+			if (remove(object)) {
 				removed.add(object);
-				if (node.diagnostic.getSeverity() != Diagnostic.OK) {
-					fireDiagnosticChanged(object, node.diagnostic, Diagnostic.OK_INSTANCE);
-				}
-				if (node.severity != Diagnostic.OK) {
-					fireSeverityChanged(object, node.severity, Diagnostic.OK);
-				}
 			}
 		}
 		if (!removed.isEmpty()) {
@@ -493,6 +487,26 @@ public final class ValidationTracker {
 				updateSeverities(List.of(parent));
 			}
 		}
+	}
+
+	/** Forgets one object, and returns whether it was tracked. */
+	private boolean remove(EObject object) {
+		Node node = nodes.remove(object);
+		if (node == null) {
+			return false;
+		}
+		pending.remove(object);
+		stale.remove(object);
+		if (node.watch != null) {
+			node.watch.stop();
+		}
+		if (node.diagnostic.getSeverity() != Diagnostic.OK) {
+			fireDiagnosticChanged(object, node.diagnostic, Diagnostic.OK_INSTANCE);
+		}
+		if (node.severity != Diagnostic.OK) {
+			fireSeverityChanged(object, node.severity, Diagnostic.OK);
+		}
+		return true;
 	}
 
 	private void request(List<EObject> objects) {

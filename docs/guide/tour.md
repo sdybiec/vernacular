@@ -106,6 +106,7 @@ chooses between light, dark and the system's setting.
 
 ## Next
 
+- [Two librarians, one library](together.md): edit a library with someone else at the same time.
 - [Validation](../developers/validation.md): the rules Librarian checks and how to declare your own.
 - [Where each customization goes](../developers/customizations.md): the model file, annotations,
   behavior and code.

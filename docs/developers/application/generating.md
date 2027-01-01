@@ -63,8 +63,8 @@ With `cdo` set to `true`, the application opens files and also [models shared on
 - its application class installs `SharedModels`, for Commit, Rollback, locks, conflicts, branches and Repository Information;
 - Window > Show View offers the History view;
 - a launch configuration, **`<Prefix>` CDO Server**, starts the [development server](shared-models.md#a-server-to-develop-with),
-  which keeps its data in the workspace. Start it, then the application, and save a model as
-  `cdo://localhost:2036/repo/branch.library`.
+  which keeps its data in the workspace. Start it, then the application; make a model, and choose
+  File > Save on Server..., which asks for the address, `cdo://localhost:2036/repo`.
 
 With `offline` set to `true` as well, the application class also installs `OfflineActions`, for
 [local copies](offline.md) of the models: Open from Server..., Commit, Update and Sync.

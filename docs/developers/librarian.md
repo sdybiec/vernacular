@@ -46,6 +46,8 @@ and a book's `pageCount` became `pages`, so libraries saved with 1.0.0 open upgr
 [Designing in Eclipse](presentation/workbench.md#a-first-change) changes its model file step by step.
 
 To run it from Eclipse, import the projects ([Working in Eclipse](../contributing/eclipse.md)) and launch `Librarian.launch`.
+`Librarian 2.launch` starts a second one beside it, to edit one library on a CDO server from both, as
+[Two librarians, one library](../guide/together.md) does.
 
 `tests/com.humanfactor.emf.vernacular.examples.library.tests` runs inside Librarian itself. Its own advisor
 opens the window, and the tests drive the navigator, a table editor, saving and upgrading,
@@ -53,7 +55,8 @@ the preference, importing and exporting, and the diagram. `LibrarianOfflineTest`
 Vellum server in process: it checks a library out, changes it while the server is down, then
 updates and syncs once it is back. It also has two librarians add the same book. `LibrarianCdoOfflineTest` and `LibrarianEmfStoreOfflineTest` do
 the same against a CDO and an EMFStore server, with another librarian's changes coming in by
-Update and Sam's going out by Sync.
+Update and Sam's going out by Sync. `LibrarianLiveTest` has both edit one library on a CDO server at once: a change
+arriving, a lock, a conflict and a merge.
 
 ## Try it in your browser
 

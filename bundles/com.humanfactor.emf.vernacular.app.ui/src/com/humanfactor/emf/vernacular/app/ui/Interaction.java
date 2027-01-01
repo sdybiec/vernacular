@@ -16,21 +16,29 @@ import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.jface.dialogs.ErrorDialog;
+import org.eclipse.jface.dialogs.IInputValidator;
+import org.eclipse.jface.dialogs.InputDialog;
 import org.eclipse.jface.dialogs.MessageDialog;
+import org.eclipse.jface.window.Window;
 import org.eclipse.jface.wizard.WizardDialog;
 import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Text;
 import com.humanfactor.emf.vernacular.app.Exporter;
 import com.humanfactor.emf.vernacular.app.Importer;
 
+import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.emf.bindery.core.EDocumentEngine;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 import com.humanfactor.emf.bindery.ui.EDocumentLocationChooser;
 import com.humanfactor.emf.bindery.ui.dialogs.EDocumentDialogs;
 import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 
 /**
  * The questions the File actions ask the user. {@link #dialogs()} asks with the
@@ -139,6 +147,33 @@ public interface Interaction {
 	}
 
 	/**
+	 * Asks where on a server to save the open model, by default with Bindery's
+	 * location dialog over the engines offered.
+	 *
+	 * @param document the open model
+	 * @return the new model's URI, or {@code null} if the user cancelled
+	 */
+	default URI chooseToShare(Shell shell, EDocument document, List<EDocumentEngine> engines) {
+		return EDocumentDialogs.locationChooser(() -> shell).choose(new EDocumentLocationChooser.Request(
+				engines.contains(document.getEngine()) ? EDocumentLocationChooser.Purpose.SAVE_AS
+						: EDocumentLocationChooser.Purpose.SAVE_ON,
+				document, engines));
+	}
+
+	/**
+	 * Asks for a server's address, by default with an input box.
+	 *
+	 * @param initial what the box holds at first
+	 * @param problem what is wrong with a text, in a sentence for the user, or {@code null} if it is an address
+	 * @return the address, or {@code null} if the user cancelled
+	 */
+	default String askAddress(Shell shell, String title, String message, String initial,
+			java.util.function.UnaryOperator<String> problem) {
+		String address = ask(shell, title, message, initial, problem::apply);
+		return address == null ? null : address.strip();
+	}
+
+	/**
 	 * Asks whether to discard the changes not yet committed to a shared model,
 	 * by default with a question box in Bindery's words.
 	 *
@@ -171,10 +206,7 @@ public interface Interaction {
 	 *         cancelled the commit
 	 */
 	default String askCommitComment(Shell shell, String name) {
-		org.eclipse.jface.dialogs.InputDialog dialog = new org.eclipse.jface.dialogs.InputDialog(shell,
-				Messages.Interaction_commit,
-				NLS.bind(Messages.Interaction_commentFor, name), "", null);
-		return dialog.open() == org.eclipse.jface.window.Window.OK ? dialog.getValue() : null;
+		return ask(shell, Messages.Interaction_commit, NLS.bind(Messages.Interaction_commentFor, name), "", null);
 	}
 
 	/**
@@ -205,12 +237,29 @@ public interface Interaction {
 	 * @return the name, or {@code null} if the user cancelled
 	 */
 	default String askBranchName(Shell shell, String message) {
-		org.eclipse.jface.dialogs.InputDialog dialog = new org.eclipse.jface.dialogs.InputDialog(shell,
-				Messages.Interaction_newBranch,
-				message, "",
+		String name = ask(shell, Messages.Interaction_newBranch, message, "",
 				text -> text.isBlank() ? Messages.Interaction_enterAName : text.contains("/")
 						? Messages.Interaction_aNameCantContain : null);
-		return dialog.open() == org.eclipse.jface.window.Window.OK ? dialog.getValue().strip() : null;
+		return name == null ? null : name.strip();
+	}
+
+	/** Asks for a line of text, in a box that screen readers name after the question. */
+	private static String ask(Shell shell, String title, String message, String initial, IInputValidator problem) {
+		InputDialog dialog = new InputDialog(shell, title, message, initial, problem) {
+			@Override
+			protected Control createDialogArea(Composite parent) {
+				Control area = super.createDialogArea(parent);
+				ControlNames.set(getText(), message);
+				for (Control child : ((Composite) area).getChildren()) {
+					// What is wrong with the text, in a read-only text of its own.
+					if (child instanceof Text problems && problems != getText()) {
+						ControlNames.set(problems, () -> problems.getText().isBlank() ? title : problems.getText());
+					}
+				}
+				return area;
+			}
+		};
+		return dialog.open() == Window.OK ? dialog.getValue() : null;
 	}
 
 	/** Asks with file dialogs and message boxes. */

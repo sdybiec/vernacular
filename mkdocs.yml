@@ -70,6 +70,7 @@ nav:
   - User guide:
       - guide/index.md
       - A tour of Librarian: guide/tour.md
+      - Two librarians, one library: guide/together.md
       - Desktop and browser: guide/platforms.md
       - Accessibility: guide/accessibility.md
   - Developers:
