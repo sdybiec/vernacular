@@ -90,6 +90,11 @@ public final class BranchActions {
 		public void branchChanged(ModelDocument changed, String branch) {
 			update();
 		}
+
+		@Override
+		public void connectionChanged(ModelDocument changed) {
+			update();
+		}
 	};
 
 	BranchActions(ModelDocument document, DocumentActions actions) {

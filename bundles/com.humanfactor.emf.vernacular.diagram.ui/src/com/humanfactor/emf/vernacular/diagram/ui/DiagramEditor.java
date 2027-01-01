@@ -41,6 +41,7 @@ import org.osgi.framework.FrameworkUtil;
 
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.DocumentBars;
 import com.humanfactor.emf.vernacular.app.ui.DocumentPropertySheetPage;
 import com.humanfactor.emf.vernacular.app.ui.DocumentSaveable;
 import com.humanfactor.emf.vernacular.diagram.ui.messages.Messages;
@@ -133,7 +134,9 @@ public class DiagramEditor extends EditorPart implements IEditingDomainProvider,
 
 	@Override
 	public void createPartControl(Composite parent) {
-		pane = new DiagramPane(parent, new DefaultEditDomain(this), getEditingDomain(), document.getLabelAdapterFactory(),
+		DocumentBars bars = new DocumentBars(parent, getSite().getPage());
+		bars.setDocument(document);
+		pane = new DiagramPane(bars.getBody(), new DefaultEditDomain(this), getEditingDomain(), document.getLabelAdapterFactory(),
 				root, diagram, DiagramPositions.load(DiagramPositions.location(document, getStateFolder()))) {
 			@Override
 			protected Diagrams getDiagrams() {

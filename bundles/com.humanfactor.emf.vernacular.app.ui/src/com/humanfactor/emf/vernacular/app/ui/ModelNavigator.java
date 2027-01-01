@@ -156,6 +156,7 @@ public abstract class ModelNavigator extends ViewPart
 			firePropertyChange(PROP_DIRTY);
 		}
 	};
+	private DocumentBars bars;
 	private CTabFolder folder;
 	private List<Tab> tabs = List.of();
 	/** The filters the user switched, by name, kept across the models the document opens. */
@@ -315,7 +316,9 @@ public abstract class ModelNavigator extends ViewPart
 			followed = new ShownDocument(getSite().getPage(), this::documentChanged);
 		}
 		document = shown();
-		folder = new CTabFolder(parent, SWT.BOTTOM | SWT.FLAT);
+		bars = new DocumentBars(parent, getSite().getPage());
+		bars.setDocument(document);
+		folder = new CTabFolder(bars.getBody(), SWT.BOTTOM | SWT.FLAT);
 		createTabs(tabsNow());
 		folder.addListener(SWT.Selection, e -> tabChanged());
 		getSite().setSelectionProvider(selectionProvider);
@@ -347,6 +350,7 @@ public abstract class ModelNavigator extends ViewPart
 		}
 		left.keySet().removeIf(other -> !other.isOpen());
 		document = shown();
+		bars.setDocument(document);
 		objectInteraction = null;
 		replaceFilterMenu();
 		if (document != null) {

@@ -11,11 +11,14 @@ package com.humanfactor.emf.vernacular.app;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -215,6 +218,8 @@ public class ModelDocument {
 	private java.util.concurrent.Executor sharedEvents = Runnable::run;
 	/** Whether objects of the shared model are in conflict with other users' commits. */
 	private volatile boolean conflicts;
+	/** Objects whose locks the user lost with the connection, until told. */
+	private volatile List<EObject> lostLocks = List.of();
 
 	/**
 	 * Treats each commit another user makes to a shared model as one change
@@ -279,6 +284,26 @@ public class ModelDocument {
 			sharedEvents.execute(() -> {
 				if (document == edocument) {
 					fire(listener -> listener.serverChanged(ModelDocument.this));
+				}
+			});
+		}
+
+		@Override
+		public void connectionChanged(EDocument document) {
+			sharedEvents.execute(() -> {
+				if (document == edocument) {
+					fire(listener -> listener.connectionChanged(ModelDocument.this));
+				}
+			});
+		}
+
+		@Override
+		public void locksLost(EDocument document, Collection<? extends EObject> elements) {
+			sharedEvents.execute(() -> {
+				if (document == edocument) {
+					Set<EObject> lost = new LinkedHashSet<>(lostLocks);
+					lost.addAll(elements);
+					setLostLocks(List.copyOf(lost));
 				}
 			});
 		}
@@ -1304,16 +1329,87 @@ public class ModelDocument {
 
 	/** Why {@link #switchBranch} wouldn't move the open model, in a sentence for the user, or {@code null} if it would. */
 	public String whyCantSwitchBranch() {
-		String missing = whyMissing(ServerFeature.BRANCHES);
+		String missing = whyUnavailable(ServerFeature.BRANCHES);
 		return missing != null || canSwitchBranch() ? missing
 				: NLS.bind(Messages.ModelDocument_commitFirst, getDisplayName());
 	}
 
 	/** Why {@link #mergeBranch} would refuse the open model, in a sentence for the user, or {@code null} if it wouldn't. */
 	public String whyCantMergeBranch() {
-		String missing = whyMissing(ServerFeature.BRANCHES);
+		String missing = whyUnavailable(ServerFeature.BRANCHES);
 		return missing != null || !isReadOnly() ? missing
 				: NLS.bind(Messages.ModelDocument_readOnly, getDisplayName());
+	}
+
+	/**
+	 * Whether the open model has its connection to the server. One that needs
+	 * none, such as a file or a local copy, always has, and so has no model.
+	 * Listeners hear {@link DocumentListener#connectionChanged}.
+	 */
+	public boolean isConnected() {
+		EDocument open = edocument;
+		return open == null || open.isConnected();
+	}
+
+	/** That the connection to the open model's server is lost, in a sentence for the user, or {@code null} if it isn't. */
+	public String whyDisconnected() {
+		return isConnected() ? null : NLS.bind(Messages.ModelDocument_disconnected, getDisplayName());
+	}
+
+	/**
+	 * Why the open model's history or branches can't be used now: it
+	 * {@linkplain #whyMissing has none}, or the connection to its server is lost.
+	 *
+	 * @return the reason, in a sentence for the user, or {@code null} if they can
+	 */
+	public String whyUnavailable(ServerFeature feature) {
+		String missing = whyMissing(feature);
+		return missing != null ? missing : whyDisconnected();
+	}
+
+	/**
+	 * Tries now to connect to the open model's server again, rather than when
+	 * the engine next does by itself, and asks for the password if the server
+	 * refuses the one it remembers. It waits for the server, so call it on a
+	 * thread other than the display's; that thread mustn't wait for it.
+	 *
+	 * @return an error if the server can't be reached or refuses the user
+	 */
+	public Diagnostic connect() {
+		EDocument open = edocument;
+		if (open == null || open.isConnected()) {
+			return Diagnostic.OK_INSTANCE;
+		}
+		try {
+			// Any question to the server connects again first.
+			open.getEngine().getNamespace().exists(open.getURI());
+			return Diagnostic.OK_INSTANCE;
+		} catch (EDocumentException e) {
+			return failure(e);
+		} catch (RuntimeException e) {
+			return error(NLS.bind(Messages.ModelDocument_disconnected, open.getDisplayName()));
+		}
+	}
+
+	/**
+	 * The objects whose locks the user lost with the connection, until
+	 * {@link #dismissLostLocks()}, or until another model or branch is shown.
+	 * Some may have been deleted.
+	 */
+	public List<EObject> getLostLocks() {
+		return lostLocks;
+	}
+
+	/** The user knows of the lost locks: forgets them. Listeners hear {@link DocumentListener#locksLost}, with none. */
+	public void dismissLostLocks() {
+		if (!lostLocks.isEmpty()) {
+			setLostLocks(List.of());
+		}
+	}
+
+	private void setLostLocks(List<EObject> lost) {
+		lostLocks = lost;
+		fire(listener -> listener.locksLost(this, lost));
 	}
 
 	/**
@@ -1421,6 +1517,7 @@ public class ModelDocument {
 			rootReplaced(shown);
 		}
 		updateConflicts();
+		dismissLostLocks();
 		fire(listener -> listener.branchChanged(this, branch));
 		fireDirtyIfChanged();
 		return saved;
@@ -1711,6 +1808,7 @@ public class ModelDocument {
 			previous.getCommandStack().removeCommandStackListener(conflictWatch);
 		}
 		conflicts = false;
+		lostLocks = List.of();
 		if (derivedFeatureNotifier != null) {
 			derivedFeatureNotifier.detach();
 			derivedFeatureNotifier = null;

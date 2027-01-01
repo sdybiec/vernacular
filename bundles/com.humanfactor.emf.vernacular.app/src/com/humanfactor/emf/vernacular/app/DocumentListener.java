@@ -9,6 +9,10 @@
  */
 package com.humanfactor.emf.vernacular.app;
 
+import java.util.Collection;
+
+import org.eclipse.emf.ecore.EObject;
+
 /**
  * Hears about a {@link ModelDocument}'s life: opening, saving, closing, becoming
  * dirty, and, for a shared model, other users' commits.
@@ -81,5 +85,25 @@ public interface DocumentListener {
 	 * {@link #changedByOthers} is.
 	 */
 	default void serverChanged(ModelDocument document) {
+	}
+
+	/**
+	 * The connection to the shared model's server was lost, or is back and the
+	 * model has caught up: {@link ModelDocument#isConnected()} says which. The
+	 * user can go on editing meanwhile. Called as {@link #changedByOthers} is.
+	 */
+	default void connectionChanged(ModelDocument document) {
+	}
+
+	/**
+	 * After the connection was lost and is back, the user doesn't have the
+	 * locks on some objects any more, because others locked, changed or deleted
+	 * them meanwhile. Called as {@link #changedByOthers} is.
+	 *
+	 * @param objects {@link ModelDocument#getLostLocks()}: every one the user
+	 *                wasn't told of yet, or none after
+	 *                {@link ModelDocument#dismissLostLocks()}
+	 */
+	default void locksLost(ModelDocument document, Collection<EObject> objects) {
 	}
 }

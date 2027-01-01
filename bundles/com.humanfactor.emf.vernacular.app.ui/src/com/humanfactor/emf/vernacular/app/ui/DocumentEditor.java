@@ -147,7 +147,9 @@ public abstract class DocumentEditor extends EditorPart
 	@Override
 	public void createPartControl(Composite parent) {
 		domain = document.getEditingDomain();
-		viewer = createViewer(parent, domain);
+		DocumentBars bars = new DocumentBars(parent, getSite().getPage());
+		bars.setDocument(document);
+		viewer = createViewer(bars.getBody(), domain);
 		menu = new EditorContextMenu(domain, getInitialization());
 		menu.setInteraction(interaction());
 		configureMenu(menu);

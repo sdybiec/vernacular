@@ -739,7 +739,7 @@ Goal: a lost connection, a crash or a server that stops answering costs a user o
 | ✅ | Bindery: the location dialog's tree named, and its texts translatable |
 | ✅ | Bindery: a request ends when its connection is lost, so the window doesn't freeze |
 | ✅ | Changes that arrive while a view reads: a test under load, and Bindery brings them in on the display's thread |
-| ⬜ | Bars for a lost connection and lost locks, and commands disabled with the reason |
+| ✅ | Bars for a lost connection and lost locks, and commands disabled with the reason |
 | ⬜ | Uncommitted changes offered again after a crash |
 | ⬜ | Librarian, and the guide with a lost connection and a recovery |
 

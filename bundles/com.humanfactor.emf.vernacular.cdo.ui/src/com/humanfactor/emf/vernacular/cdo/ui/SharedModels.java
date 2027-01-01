@@ -92,7 +92,9 @@ import com.humanfactor.emf.vernacular.cdo.ui.messages.Messages;
  * ({@link #getLockAction()}, {@link #getUnlockAction()}), added to the
  * document's {@link com.humanfactor.emf.vernacular.edit.Interaction}: they take and release
  * CDO write locks on the selected objects, not their contents. Objects another
- * user has locked can't be changed, and their tooltips name the holder.
+ * user has locked can't be changed, and their tooltips name the holder. While
+ * the connection is lost, they are disabled and say so, as History and the
+ * branch commands do; Commit stays, since it connects again first.
  * <p>
  * An application installs it once, when it creates its workbench advisor and
  * before the workbench window opens:
@@ -186,6 +188,11 @@ public final class SharedModels {
 
 		@Override
 		public void changedByOthers(ModelDocument changed) {
+			refresh();
+		}
+
+		@Override
+		public void connectionChanged(ModelDocument changed) {
 			refresh();
 		}
 
@@ -439,6 +446,9 @@ public final class SharedModels {
 		EDocumentLocks locks = document.getEDocument() == null ? null : document.getEDocument().getLocks();
 		if (locks == null) {
 			return Messages.SharedModels_notASharedModel;
+		}
+		if (!document.isConnected()) {
+			return document.whyDisconnected();
 		}
 		for (EObject object : objects) {
 			EDocumentLocks.LockState state = locks.getLockState(object);

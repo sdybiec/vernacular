@@ -61,6 +61,8 @@ final class CdoTestServer implements AutoCloseable {
 
 	private final String name;
 	private final AutoCloseable server;
+	/** Of a server in this process, or {@code null}. */
+	private final IManagedContainer container;
 
 	/** The development server, which offers everything. */
 	CdoTestServer() {
@@ -72,6 +74,7 @@ final class CdoTestServer implements AutoCloseable {
 		}
 		name = development.getRepositoryURI().authority();
 		server = development;
+		container = null;
 	}
 
 	/**
@@ -84,7 +87,7 @@ final class CdoTestServer implements AutoCloseable {
 	 */
 	CdoTestServer(boolean branches, boolean queries) {
 		name = "vernacular" + COUNT.incrementAndGet();
-		IManagedContainer container = ContainerUtil.createContainer();
+		container = ContainerUtil.createContainer();
 		server = () -> LifecycleUtil.deactivate(container);
 		Net4jUtil.prepareContainer(container);
 		JVMUtil.prepareContainer(container);
@@ -103,6 +106,22 @@ final class CdoTestServer implements AutoCloseable {
 		}
 		CDOServerUtil.addRepository(container, repo);
 		JVMUtil.getAcceptor(container, name);
+	}
+
+	/** Drops every client's connection and accepts no new ones, keeping the repository; not on the development server. */
+	void disconnect() {
+		LifecycleUtil.deactivate(JVMUtil.getAcceptor(container, name));
+	}
+
+	/** Accepts connections again after {@link #disconnect()}. */
+	void reconnect() {
+		JVMUtil.getAcceptor(container, name);
+	}
+
+	/** How many clients have a session. */
+	int sessions() {
+		return CDOServerUtil.getRepository(container, DevelopmentServer.DEFAULT_REPOSITORY).getSessionManager()
+				.getSessions().length;
 	}
 
 	/** @return a URI on this server */
