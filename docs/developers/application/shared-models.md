@@ -20,6 +20,9 @@ nothing more:
   every object to keep labels and derived values up to date. Bindery fetches it in a few requests, so
   distance to the server matters little: a library of 33,900 objects opens in 2 to 3 seconds, also when
   each request takes 20 ms ([Keeping an application fast](speed.md)).
+- **Feature maps** can't be stored in CDO. New, Save and Save As... refuse a model with one
+  before anything is sent, with an error that names it (EDOC-408). Use one ordinary list of a common
+  supertype instead, which keeps one order too: `Work`, for a list of books and recordings.
 - **Conflicts.** While any object is in conflict, Undo and Redo are off and
   `DocumentListener.conflictsChanged` says so; resolving the conflicts through Bindery's
   `getConflicts()` turns them back on.

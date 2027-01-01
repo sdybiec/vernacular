@@ -18,6 +18,16 @@ a cloud machine with 4 cores, in milliseconds. The limit is what we aim for, and
 | Finds a word that thousands of books have | 2,000 | 215 | 135 |
 | Has the whole document checked | 5,000 | 390 | 370 |
 
+A shared model is as fast, with a [CDO server](shared-models.md) 2 ms away, as in a building's network. CI checks that too, with the same limits:
+
+| On a CDO server | Limit | Desktop |
+|---|---|---|
+| Opens the document, until the navigator shows | 5,000 | 2,500 |
+| Types in a form, until the navigator follows | 100 | 110 |
+| Finds text in the whole document, which the server searches | 2,000 | 1,390 |
+| Commits a change | 500 | 105 |
+| Sees another user's change, from their Commit on | 500 | 30 |
+
 An application of this size needs nothing special. Its own code can still make it slow, in the ways below.
 
 ## Say what code reads
@@ -49,7 +59,7 @@ A label, a decorator's condition, a filter and a rule run for every object of a 
 
 Make a document as large as your users will have, and time the steps in the table with it. Athenaeum's measurements can serve as a pattern:
 
-- **Desktop:** `SpeedTest`, in `tests/com.humanfactor.emf.vernacular.examples.athenaeum.ui.tests`.
+- **Desktop:** `SpeedTest`, in `tests/com.humanfactor.emf.vernacular.examples.athenaeum.ui.tests`. Its `LibraryServer` runs a CDO server and adds a network's delay.
 - **Browser:** `web/test/speed/`, run with `npm run test:speed`.
 
 Time a step until the screen shows its result, not until the command returns, and repeat it: the first time includes loading code.

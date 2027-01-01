@@ -15,6 +15,7 @@ are the ones operators meet most:
 | EDOC-303 | Unresolved references | References into objects an upgrade replaced, or into a document that moved |
 | EDOC-401 | Not saved | For Vellum, a commit from a different metamodel than the project's |
 | EDOC-206 | Changes not carried | The project was upgraded, and the user's uncommitted changes couldn't move with it: open the copy read-only and Save As... to keep them |
+| EDOC-408 | Model not supported | Nothing on the server: CDO can't store the feature map the message names, so the developers have to replace it in the model |
 | EDOC-501 | Sign-in needed | The user's name and password for the EMFStore server |
 | EDOC-502 | Access denied | The user's rights on the server; on Vellum and EMFStore, a project's administrators change its users' roles with File > Access... |
 | EDOC-503 | Session expired | Whether the user's password changed. A session that ends is signed in again without asking; this means that the server refused the password it was given before. The next call asks for the new one |

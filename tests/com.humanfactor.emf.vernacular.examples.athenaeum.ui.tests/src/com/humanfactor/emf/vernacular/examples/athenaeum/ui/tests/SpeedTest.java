@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,7 +24,9 @@ import java.util.concurrent.TimeUnit;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.command.AddCommand;
+import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.ComposedAdapterFactory;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
@@ -39,11 +42,13 @@ import org.eclipse.ui.PlatformUI;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.DocumentActions;
 import com.humanfactor.emf.vernacular.app.ui.FindView;
 import com.humanfactor.emf.vernacular.app.ui.FormView;
 import com.humanfactor.emf.vernacular.app.ui.ModelTableEditor;
+import com.humanfactor.emf.vernacular.cdo.ui.SharedModels;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
@@ -66,7 +71,8 @@ import com.humanfactor.emf.vernacular.validation.ui.ProblemsView;
 
 /**
  * How long a library of 33,900 objects keeps its user waiting. Each time ends when every view has followed, and is
- * reported whether or not it passes. A time fails at twice its limit, since machines vary.
+ * reported whether or not it passes. A time fails at twice its limit, since machines vary. The library is measured as
+ * a file, and in a CDO repository on a server 2 ms away, as in a building's network.
  */
 class SpeedTest {
 
@@ -85,7 +91,9 @@ class SpeedTest {
 		PREFERENCE("Changing a preference", 2000, 4000),
 		FIND("Finding text through the whole document", 2000, 4000),
 		FIND_MANY("Finding a word that thousands of books have", 2000, 4000),
-		CHECK("Checking the whole document", 5000, 10000);
+		CHECK("Checking the whole document", 5000, 10000),
+		COMMIT("Committing a change", 500, 1000),
+		ARRIVE("Showing another user's commit, from their Commit on", 500, 1000);
 
 		final String what;
 		final long limit;
@@ -110,25 +118,59 @@ class SpeedTest {
 	void aLargeLibraryIsUsable() throws Exception {
 		Path file = folder.resolve("large.athenaeum");
 		make(file);
+		load();
+		measure("file", URI.createFileURI(file.toString()), null);
+	}
+
+	@Test
+	void aLargeLibraryIsUsableOnACdoServer() throws Exception {
+		Path file = folder.resolve("large.athenaeum");
+		make(file);
+		load();
+		// CDO can't store feature maps (EDOC-408), so the reading lists go without their contents.
+		EStructuralFeature items = CatalogPackage.Literals.READING_LIST.getEStructuralFeature("items");
+		items.setTransient(true);
+		try (LibraryServer server = new LibraryServer(folder.resolve("db"))) {
+			server.store(URI.createFileURI(file.toString()));
+			server.setRoundTrip(Duration.ofMillis(2));
+			measure("CDO", server.getLibrary(), server);
+		} finally {
+			items.setTransient(false);
+		}
+	}
+
+	private static void load() {
 		for (EPackage ePackage : List.of(PeoplePackage.eINSTANCE, CatalogPackage.eINSTANCE, CirculationPackage.eINSTANCE,
 				AthenaeumPackage.eINSTANCE)) {
 			VernacularFiles.load(ePackage, URI.createPlatformPluginURI(
 					"/com.humanfactor.emf.vernacular.examples.athenaeum.model/model/" + ePackage.getName() + ".vernacular", true));
 		}
+	}
+
+	/**
+	 * @param server the server {@code uri} is on, or null for a file
+	 */
+	private void measure(String where, URI uri, LibraryServer server) throws Exception {
 		ComposedAdapterFactory itemProviders = new ComposedAdapterFactory(new ReflectiveItemProviderAdapterFactory());
 		PresentationAdapterFactory factory = new PresentationAdapterFactory(itemProviders, Presentation.fromAnnotations());
 		ModelDocument document = new ModelDocument(AthenaeumPackage.Literals.LIBRARY, factory, DeletionRules.fromAnnotations());
 		EditorValidation validation = document.enableValidation(new VernacularValidator(ModelRules.registry(
 				AthenaeumPackage.eINSTANCE, CatalogPackage.eINSTANCE, PeoplePackage.eINSTANCE, CirculationPackage.eINSTANCE)));
 		Preferences.getDefault().declare(Preference.of(PREFERENCE, PreferenceType.INTEGER, "0"));
+		if (server != null) {
+			document.setEngines(server.newClient());
+		}
 		AthenaeumNavigator.document = document;
 		page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
 		DocumentActions actions = new DocumentActions(document, () -> page.getWorkbenchWindow().getShell(),
 				List.of("athenaeum"), null);
+		if (server != null) {
+			SharedModels.install(document, actions, Display.getCurrent()::asyncExec);
+		}
 		try {
 			AthenaeumNavigator navigator = (AthenaeumNavigator) page.showView(AthenaeumNavigator.ID);
 			settle();
-			time(Measure.OPEN, () -> assertEquals(Diagnostic.OK, document.open(URI.createFileURI(file.toString())).getSeverity()));
+			time(Measure.OPEN, () -> assertEquals(Diagnostic.OK, document.open(uri).getSeverity()));
 			Library library = (Library) document.getRoot();
 			assertEquals(22565, library.getBooks().size());
 			assertEquals(0, validation.getTracker().getObjectsWithProblems().size());
@@ -178,6 +220,10 @@ class SpeedTest {
 				time(Measure.PREFERENCE, () -> Preferences.getDefault().set(PREFERENCE, changed));
 			}
 
+			if (server != null) {
+				share(document, server, library);
+			}
+
 			library.getBorrowers().get(1).setCardNumber(library.getBorrowers().get(0).getCardNumber());
 			time(Measure.CHECK, () -> {
 				validation.getTracker().untrack(validation.getScope());
@@ -185,7 +231,7 @@ class SpeedTest {
 			});
 			assertEquals(List.of(library), validation.getTracker().getObjectsWithProblems(), "two of its borrowers have one card number");
 		} finally {
-			report();
+			report(where);
 			page.closeAllEditors(false);
 			for (String id : List.of(ProblemsView.ID, FindView.ID, FormView.ID, AthenaeumNavigator.ID)) {
 				IViewPart view = page.findView(id);
@@ -206,6 +252,33 @@ class SpeedTest {
 			}
 		});
 		assertEquals(List.of(), slow);
+	}
+
+	/** Commits, and takes what another user commits. */
+	private void share(ModelDocument document, LibraryServer server, Library library) throws Exception {
+		EDocument theirs = server.newClient().open(server.getLibrary(), Map.of(), null);
+		Book book = library.getBooks().get(100);
+		for (int i = 0; i < 3; i++) {
+			String mine = "My Title " + i;
+			document.getEditingDomain().getCommandStack().execute(SetCommand.create(document.getEditingDomain(),
+					library.getBooks().get(200), CatalogPackage.Literals.WORK__TITLE, mine));
+			settle();
+			time(Measure.COMMIT, () -> assertTrue(document.save().getSeverity() < Diagnostic.ERROR));
+
+			String title = "Another User's Title " + i;
+			theirs.getCommandStack().execute(SetCommand.create(theirs.getEditingDomain(),
+					((Library) theirs.getRoot()).getBooks().get(100), CatalogPackage.Literals.WORK__TITLE, title));
+			time(Measure.ARRIVE, () -> {
+				theirs.save(null, null);
+				long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+				while (!book.getTitle().equals(title) && System.nanoTime() < until) {
+					settle();
+					Thread.sleep(1);
+				}
+			});
+			assertEquals(title, book.getTitle());
+		}
+		theirs.close(EDocument.UnsavedChanges.DISCARD, null, null);
 	}
 
 	/** Changes a book's title five times, as typing and leaving the field does. */
@@ -247,8 +320,8 @@ class SpeedTest {
 		return taken.stream().sorted().toList().get(taken.size() / 2);
 	}
 
-	private void report() {
-		StringBuilder report = new StringBuilder("SPEED desktop: median ms (each) | limit | fails at\n");
+	private void report(String where) {
+		StringBuilder report = new StringBuilder("SPEED desktop, " + where + ": median ms (each) | limit | fails at\n");
 		times.forEach((measure, taken) -> report.append("SPEED %6d | %5d | %6d | %s %s%n".formatted(median(taken),
 				measure.limit, measure.fails, measure.what, taken)));
 		System.out.print(report);

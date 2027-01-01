@@ -13,7 +13,7 @@ this page lists what Vernacular applications need from it.
 - A document's URI is `cdo://<server>[:<port>]/<repository>/<path>`: the server, then the repository
   name and the resource's path in the repository.
 - A server that can't be reached fails with EDOC-601; a connection lost while a document is open with
-  EDOC-602, and the user's uncommitted changes stay open.
+  EDOC-602, and the user's uncommitted changes stay open. The application connects again by itself.
 
 - Opening a model loads all of it, so the client needs memory for the whole model. A library of 33,900
   objects sends about 5 MB.
