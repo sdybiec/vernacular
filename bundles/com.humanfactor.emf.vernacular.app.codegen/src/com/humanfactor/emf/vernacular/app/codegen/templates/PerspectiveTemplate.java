@@ -27,8 +27,10 @@ public class PerspectiveTemplate
   protected final String TEXT_10 = "\";" + NL + "" + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\t@Override" + NL + "\tprotected String getNavigatorId()" + NL + "\t{" + NL + "\t\treturn ";
   protected final String TEXT_11 = ".ID;" + NL + "\t}" + NL + "" + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\t@Override" + NL + "\tprotected List<String> getBottomViewIds()" + NL + "\t{" + NL + "\t\treturn List.of(";
   protected final String TEXT_12 = "ProblemsView.ID, ";
-  protected final String TEXT_13 = "IPageLayout.ID_PROP_SHEET, FormView.ID);" + NL + "\t}" + NL + "" + NL + "}";
-  protected final String TEXT_14 = NL;
+  protected final String TEXT_13 = "IPageLayout.ID_PROP_SHEET, FormView.ID);" + NL + "\t}" + NL;
+  protected final String TEXT_14 = NL + "\t/**" + NL + "\t * The History view too, for models on a CDO server." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\t@Override" + NL + "\tprotected List<String> getShowViewIds()" + NL + "\t{" + NL + "\t\tList<String> ids = new ArrayList<>(super.getShowViewIds());" + NL + "\t\tids.add(HistoryView.ID);" + NL + "\t\treturn ids;" + NL + "\t}" + NL;
+  protected final String TEXT_15 = NL + "}";
+  protected final String TEXT_16 = NL;
 
   public String generate(Object argument)
   {
@@ -50,6 +52,10 @@ public class PerspectiveTemplate
     genModel.addImport("java.util.List");
     genModel.addImport("org.eclipse.ui.IPageLayout");
     genModel.addImport("com.humanfactor.emf.vernacular.app.ui.FormView");
+    if (ApplicationNames.cdo(genModel)) {
+    genModel.addImport("java.util.ArrayList");
+    genModel.addImport("com.humanfactor.emf.vernacular.app.ui.HistoryView");
+    }
     if (problems) {
     genModel.addImport("com.humanfactor.emf.vernacular.validation.ui.ProblemsView");
     }
@@ -70,8 +76,12 @@ public class PerspectiveTemplate
     stringBuffer.append(TEXT_12);
     }
     stringBuffer.append(TEXT_13);
-    genModel.emitSortedImports();
+    if (ApplicationNames.cdo(genModel)) {
     stringBuffer.append(TEXT_14);
+    }
+    stringBuffer.append(TEXT_15);
+    genModel.emitSortedImports();
+    stringBuffer.append(TEXT_16);
     return stringBuffer.toString();
   }
 }

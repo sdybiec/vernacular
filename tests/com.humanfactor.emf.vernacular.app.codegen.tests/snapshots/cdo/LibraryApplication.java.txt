@@ -1,0 +1,53 @@
+/**
+ * Test model.
+ */
+package test.snapshot_shared.library.app;
+
+import com.humanfactor.emf.vernacular.app.ui.ModelApplication;
+import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
+import com.humanfactor.emf.vernacular.app.ui.OfflineActions;
+
+import com.humanfactor.emf.vernacular.cdo.ui.SharedModels;
+
+import java.util.List;
+
+/**
+ * <!-- begin-user-doc -->
+ * Library: an application for one library file at a time.
+ * <!-- end-user-doc -->
+ * @generated
+ */
+public class LibraryApplication extends ModelApplication {
+	/**
+	 * The application's id, as {@code -application} takes it.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static final String ID = "snapshot.shared.app.application";
+
+	/**
+	 * The application's name, shown in its window title.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static final String NAME = "Library";
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	protected ModelWorkbenchAdvisor createAdvisor() {
+		ModelWorkbenchAdvisor advisor = new ModelWorkbenchAdvisor(LibraryModel.getDocument(), NAME,
+				LibraryPerspective.ID, List.of(LibraryModel.EXTENSION));
+		// Commit, Update and Sync, for local copies of models on a CDO server.
+		OfflineActions.install(advisor);
+		// Models shared on a CDO server.
+		SharedModels.install(advisor);
+		return advisor;
+	}
+
+}

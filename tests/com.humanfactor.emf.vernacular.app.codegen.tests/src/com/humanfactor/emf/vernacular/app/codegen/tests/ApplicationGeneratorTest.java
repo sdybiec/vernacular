@@ -202,18 +202,26 @@ class ApplicationGeneratorTest {
 		assertEquals(Diagnostic.OK, validation.getSeverity(), validation::toString);
 
 		Path app = location("librarian.app");
+		// A second application on the same plug-ins, for models on a CDO server, online and offline.
+		LibrarianGenModel shared = new LibrarianGenModel("librarian").configure(Map.of("cdo", "true", "offline", "true",
+				"name", "Shared Library", "projectDirectory", "librarian.shared", "pluginId", "librarian.shared",
+				"packageName", model.basePackage() + ".shared"));
+		Diagnostic sharedDiagnostic = ApplicationGenerator.generate(shared.genModel, new BasicMonitor());
+		assertEquals(Diagnostic.OK, sharedDiagnostic.getSeverity(), sharedDiagnostic::toString);
 		String presentation = read(app.resolve("model/library.vernacular"));
 		assertTrue(presentation.contains("modelVersion=\"" + LibrarianGenModel.VERSION + "\""), presentation);
 		ClassLoader loader = GeneratedCode.compile(folder.resolve("librarian-classes"),
-				location("librarian").resolve("src"), location("librarian.edit").resolve("src"), app.resolve("src"));
+				location("librarian").resolve("src"), location("librarian.edit").resolve("src"), app.resolve("src"),
+				location("librarian.shared").resolve("src"));
 		String appPackage = model.basePackage() + ".app";
 		for (String name : List.of("LibraryApplication", "LibraryPerspective", "LibraryNavigator", "LibraryModel",
 				"LibraryCustomization")) {
 			assertNotNull(loader.loadClass(appPackage + "." + name), name);
+			assertNotNull(loader.loadClass(model.basePackage() + ".shared." + name), name);
 		}
 
 		exportForApplicationCheck(model.ePackage, model.genModel, "librarian", "librarian.edit", "librarian.app",
-				"librarian.validation");
+				"librarian.validation", "librarian.shared");
 	}
 
 	/**
@@ -253,6 +261,55 @@ class ApplicationGeneratorTest {
 				Files.delete(each);
 			}
 		}
+	}
+
+	@Test
+	void opensModelsOnACdoServerWhenAsked() throws Exception {
+		LibraryGenModel plain = new LibraryGenModel("lib.files");
+		ApplicationGenerator.generate(plain.genModel, new BasicMonitor());
+		Path files = location("lib.files.app");
+		assertFalse(read(files.resolve("META-INF/MANIFEST.MF")).contains(".cdo."), "only when asked");
+		assertFalse(Files.exists(files.resolve("Library CDO Server.launch")));
+
+		LibraryGenModel online = new LibraryGenModel("lib.online").configure(Map.of("cdo", "true"));
+		assertEquals(Diagnostic.OK, ApplicationGenerator.generate(online.genModel, new BasicMonitor()).getSeverity());
+		Path app = location("lib.online.app");
+		String application = read(app.resolve("src/" + online.basePackage().replace('.', '/')
+				+ "/app/LibraryApplication.java"));
+		assertTrue(application.contains("SharedModels.install(advisor);"), application);
+		assertFalse(application.contains("OfflineActions"), application);
+		assertTrue(read(app.resolve("META-INF/MANIFEST.MF")).contains(" com.humanfactor.emf.vernacular.cdo.ui;"));
+
+		// The launch is the application's own once it's there.
+		Path launch = app.resolve("Library CDO Server.launch");
+		var document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(launch.toFile());
+		assertEquals("org.eclipse.pde.ui.RuntimeWorkbench", document.getDocumentElement().getAttribute("type"));
+		String own = read(launch).replace("cdo-server&quot;", "cdo-server&quot; -port 2040");
+		Files.writeString(launch, own, StandardCharsets.UTF_8);
+		root.getProject("lib.online.app").refreshLocal(IProject.DEPTH_INFINITE, null);
+		ApplicationGenerator.generate(online.genModel, new BasicMonitor());
+		assertEquals(own, read(launch));
+	}
+
+	@Test
+	void warnsAboutWhatACdoServerCantStore() {
+		LibraryGenModel model = new LibraryGenModel("lib.maps");
+		model.addFeatureMap();
+		assertEquals(Diagnostic.OK, ApplicationGenerator.generate(model.genModel, new BasicMonitor()).getSeverity(),
+				"fine in files");
+		model.configure(Map.of("cdo", "true"));
+		Diagnostic diagnostic = ApplicationGenerator.generate(model.genModel, new BasicMonitor());
+		assertEquals(Diagnostic.WARNING, diagnostic.getSeverity(), diagnostic::toString);
+		assertEquals(List.of("Library.items is a feature map, which CDO can't store, so models with it can't be saved "
+				+ "on a CDO server. Use one list of a common supertype instead."),
+				messages(diagnostic).lines().filter(line -> line.contains("feature map")).toList(),
+				"the feature map, not the list drawn from it");
+
+		LibraryGenModel offline = new LibraryGenModel("lib.offline").configure(Map.of("offline", "true"));
+		Diagnostic alone = ApplicationGenerator.generate(offline.genModel, new BasicMonitor());
+		assertEquals(Diagnostic.WARNING, alone.getSeverity());
+		assertTrue(messages(alone).contains(
+				"The application setting offline is for models on a CDO server; set cdo to 'true' too."), messages(alone));
 	}
 
 	@Test

@@ -87,12 +87,13 @@ test("generates from .ecore files alone, with EMF's defaults", async (t) => {
 });
 
 test("stops when the model has no root class, and reports mistakes in the settings", async () => {
-  const model = await readEcores([LIBRARY_ECORE], new Map([["webVellum", "yes"], ["colour", "red"]]));
+  const model = await readEcores([LIBRARY_ECORE], new Map([["webVellum", "yes"], ["colour", "red"], ["offline", "true"]]));
   const folder = mkdtempSync(join(tmpdir(), "vernacular-generate-"));
   try {
     const result = generateBrowserApplication(model, { out: folder });
     assert.deepEqual(result.problems, [
-      "Unknown application setting 'colour'. The settings are extension, itemProviders, name, packageName, pluginId, projectDirectory, rootClass, validation, webCheckouts, webProjectDirectory, webVellum.",
+      "Unknown application setting 'colour'. The settings are cdo, extension, itemProviders, name, offline, packageName, pluginId, projectDirectory, rootClass, validation, webCheckouts, webProjectDirectory, webVellum.",
+      "The application setting offline is for models on a CDO server; set cdo to 'true' too.",
       "The application setting webVellum is 'yes'; it must be one of true, false.",
     ]);
     const none = await readEcores([LIBRARY_ECORE], new Map([["rootClass", "Shelf"]]));

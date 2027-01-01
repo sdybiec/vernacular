@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.ResourcesPlugin;
@@ -37,16 +38,29 @@ class GeneratedSnapshotTest {
 
 	private static final String PROJECT = "snapshot.library";
 
+	private static final String CDO_PROJECT = "snapshot.shared";
+
 	private static Path applicationProject;
+	private static Path cdoProject;
+	private static String cdoPackagePath;
 	private static String packagePath;
 
 	@BeforeAll
 	static void generate() {
 		LibraryGenModel model = new LibraryGenModel(PROJECT);
 		ApplicationGenerator.generate(model.genModel, new BasicMonitor());
-		IProject project = ResourcesPlugin.getWorkspace().getRoot().getProject(PROJECT + ".app");
-		applicationProject = project.getLocation().toFile().toPath();
+		applicationProject = location(PROJECT + ".app");
 		packagePath = "src/" + model.basePackage().replace('.', '/') + "/app/";
+
+		LibraryGenModel shared = new LibraryGenModel(CDO_PROJECT).configure(Map.of("cdo", "true", "offline", "true"));
+		ApplicationGenerator.generate(shared.genModel, new BasicMonitor());
+		cdoProject = location(CDO_PROJECT + ".app");
+		cdoPackagePath = "src/" + shared.basePackage().replace('.', '/') + "/app/";
+	}
+
+	private static Path location(String project) {
+		IProject found = ResourcesPlugin.getWorkspace().getRoot().getProject(project);
+		return found.getLocation().toFile().toPath();
 	}
 
 	@AfterAll
@@ -61,11 +75,24 @@ class GeneratedSnapshotTest {
 			"LibraryApplication.java", "LibraryPerspective.java", "LibraryNavigator.java", "LibraryCustomization.java",
 			"model/library.vernacular" })
 	void matchesSnapshot(String file) throws Exception {
-		Path generated = applicationProject.resolve(file.endsWith(".java") ? packagePath + file : file);
+		check(file, applicationProject.resolve(file.endsWith(".java") ? packagePath + file : file),
+				CodegenBundle.testsDirectory().resolve("snapshots"));
+	}
+
+	/** What {@code cdo} and {@code offline} change. */
+	@ParameterizedTest
+	@ValueSource(strings = { "META-INF/MANIFEST.MF", "LibraryApplication.java", "LibraryPerspective.java",
+			"Library CDO Server.launch" })
+	void matchesSnapshotForACdoServer(String file) throws Exception {
+		check(file, cdoProject.resolve(file.endsWith(".java") ? cdoPackagePath + file : file),
+				CodegenBundle.testsDirectory().resolve("snapshots/cdo"));
+	}
+
+	private static void check(String file, Path generated, Path snapshots) throws Exception {
 		String actual = read(generated);
-		Path snapshot = CodegenBundle.testsDirectory().resolve("snapshots").resolve(Path.of(file).getFileName()
-				+ ".txt");
+		Path snapshot = snapshots.resolve(Path.of(file).getFileName() + ".txt");
 		if (Boolean.getBoolean("vernacular.updateSnapshots")) {
+			Files.createDirectories(snapshots);
 			Files.writeString(snapshot, actual, StandardCharsets.UTF_8);
 			return;
 		}

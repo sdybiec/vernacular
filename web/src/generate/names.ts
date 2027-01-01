@@ -13,8 +13,8 @@ import type { ApplicationModel, ClassInfo, PackageInfo } from "./model.ts";
 import type { TemplateValues } from "./template.ts";
 
 /** The settings the GenModel's application annotation can hold. */
-export const SETTINGS = ["extension", "itemProviders", "name", "packageName", "pluginId", "projectDirectory", "rootClass",
-  "validation", "webCheckouts", "webProjectDirectory", "webVellum"] as const;
+export const SETTINGS = ["cdo", "extension", "itemProviders", "name", "offline", "packageName", "pluginId",
+  "projectDirectory", "rootClass", "validation", "webCheckouts", "webProjectDirectory", "webVellum"] as const;
 
 /** A setting, or undefined for none. */
 export function setting(model: ApplicationModel, key: string): string | undefined {
@@ -31,6 +31,11 @@ export function problems(model: ApplicationModel): string[] {
   }
   check(found, model, "itemProviders", "generated", "reflective");
   check(found, model, "validation", "annotations", "generated", "none");
+  check(found, model, "cdo", "true", "false");
+  check(found, model, "offline", "true", "false");
+  if (setting(model, "offline") === "true" && setting(model, "cdo") !== "true") {
+    found.push("The application setting offline is for models on a CDO server; set cdo to 'true' too.");
+  }
   check(found, model, "webVellum", "true", "false");
   if (rootClass(model) === null) {
     const configured = setting(model, "rootClass");

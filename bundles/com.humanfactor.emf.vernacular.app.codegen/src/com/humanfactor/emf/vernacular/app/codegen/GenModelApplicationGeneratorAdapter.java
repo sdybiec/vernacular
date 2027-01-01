@@ -12,6 +12,7 @@ package com.humanfactor.emf.vernacular.app.codegen;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IWorkspaceRoot;
@@ -32,8 +33,9 @@ import org.eclipse.jdt.core.JavaCore;
 
 /**
  * Generates the application plug-in for a GenModel: its project, manifest,
- * {@code plugin.xml}, {@code build.properties} and classes. Existing manifest,
- * {@code plugin.xml} and build files are left alone, so they can be edited;
+ * {@code plugin.xml}, {@code build.properties} and classes, and a launch
+ * configuration for a CDO server if it opens models on one. Existing manifest,
+ * {@code plugin.xml}, build and launch files are left alone, so they can be edited;
  * the classes merge, keeping what is marked {@code @generated NOT}.
  */
 class GenModelApplicationGeneratorAdapter extends GenBaseGeneratorAdapter {
@@ -52,7 +54,8 @@ class GenModelApplicationGeneratorAdapter extends GenBaseGeneratorAdapter {
 			new JETEmitterDescriptor("Perspective.javajet", TEMPLATES_PACKAGE + "PerspectiveTemplate"),
 			new JETEmitterDescriptor("Navigator.javajet", TEMPLATES_PACKAGE + "NavigatorTemplate"),
 			new JETEmitterDescriptor("vernacular.jet", TEMPLATES_PACKAGE + "VernacularFileTemplate"),
-			new JETEmitterDescriptor("Customization.javajet", TEMPLATES_PACKAGE + "CustomizationTemplate") };
+			new JETEmitterDescriptor("Customization.javajet", TEMPLATES_PACKAGE + "CustomizationTemplate"),
+			new JETEmitterDescriptor("server.launchjet", TEMPLATES_PACKAGE + "ServerLaunchTemplate") };
 
 	GenModelApplicationGeneratorAdapter(GeneratorAdapterFactory factory) {
 		super(factory);
@@ -80,8 +83,9 @@ class GenModelApplicationGeneratorAdapter extends GenBaseGeneratorAdapter {
 			return diagnostic(Diagnostic.ERROR, "No application was generated for " + genModel.getModelName() + ".",
 					problems);
 		}
+		problems = Stream.concat(problems.stream(), ApplicationNames.cdoProblems(genModel).stream()).toList();
 		List<GenPackage> packages = ApplicationNames.packages(genModel);
-		monitor.beginTask("", 9 + packages.size());
+		monitor.beginTask("", 10 + packages.size());
 		try {
 			String project = ApplicationNames.projectDirectory(genModel);
 			monitor.subTask("Creating the application project " + project);
@@ -92,6 +96,10 @@ class GenModelApplicationGeneratorAdapter extends GenBaseGeneratorAdapter {
 					createMonitor(monitor, 1));
 			generateText(project + "/plugin.xml", getJETEmitter(TEMPLATES, 2), null, false, "UTF-8",
 					createMonitor(monitor, 1));
+			if (ApplicationNames.cdo(genModel)) {
+				generateText(project + "/" + ApplicationNames.serverLaunchName(genModel) + ".launch",
+						getJETEmitter(TEMPLATES, 9), null, false, "UTF-8", createMonitor(monitor, 1));
+			}
 			for (GenPackage genPackage : packages) {
 				// A starter for the package's presentation, written only once: the application's own file afterwards.
 				generateText(project + "/model/" + ApplicationNames.presentationFile(genPackage),

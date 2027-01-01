@@ -69,7 +69,8 @@ history, branches, IDs made on the client, queries and the check for duplicate k
 | `-port`, or 0 for any that is free | 2036 |
 | `-repository`, the repository's name | `repo` |
 
-With Vernacular's projects in the workspace, the launch configuration **CDO Development Server** does the same.
+With Vernacular's projects in the workspace, the launch configuration **CDO Development Server** does the same, and an
+application [generated with `cdo`](generating.md#models-on-a-cdo-server) has one of its own.
 
 **In tests**, `DevelopmentServer.startInMemory()` starts one on a free port, with an empty repository that goes when it
 is closed:
@@ -84,6 +85,8 @@ It is for development only: just this computer can reach it, and it asks for no 
 [CDO servers](../../operators/cdo.md#a-cdo-serverxml-with-everything).
 
 ## In a workbench application
+
+An application [generated with `cdo`](generating.md#models-on-a-cdo-server) has all of this already.
 
 `com.humanfactor.emf.vernacular.cdo.ui`, in the same feature as Bindery's engine, shows them in a workbench application. Install it
 when the application creates its advisor:

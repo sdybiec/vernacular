@@ -28,6 +28,7 @@ import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
+import org.eclipse.emf.ecore.util.ExtendedMetaData;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
 import com.humanfactor.emf.vernacular.app.codegen.ApplicationNames;
 
@@ -116,6 +117,20 @@ final class LibraryGenModel {
 		}
 		annotation.getDetails().putAll(settings);
 		return this;
+	}
+
+	/** Gives Library a feature map, {@code items}, and a list drawn from it. Call before configuring. */
+	void addFeatureMap() {
+		EAttribute items = attribute(library, "items", EcorePackage.Literals.EFEATURE_MAP_ENTRY);
+		items.setUpperBound(-1);
+		ExtendedMetaData.INSTANCE.setFeatureKind(items, ExtendedMetaData.GROUP_FEATURE);
+		containment(library, "novels", book);
+		EReference novels = (EReference) library.getEStructuralFeature("novels");
+		novels.setVolatile(true);
+		novels.setTransient(true);
+		novels.setDerived(true);
+		ExtendedMetaData.INSTANCE.setGroup(novels, items);
+		genModel.reconcile();
 	}
 
 	GenPackage genPackage() {
