@@ -723,7 +723,7 @@ Goal: a developer keeps a model in a CDO repository without learning CDO, and a 
 | ✅ | Bindery: feature maps refused with an error of their own, and what a repository offers |
 | ✅ | The Bindery pin, and Athenaeum's speed on a CDO server checked in CI |
 | ✅ | The development server, and the settings for a production one |
-| ⬜ | Repository Information, and commands disabled with the reason |
+| ✅ | Repository Information, and commands disabled with the reason |
 | ⬜ | The generator's `cdo` and `offline` settings |
 | ⬜ | Librarian's live editing, and the documentation |
 

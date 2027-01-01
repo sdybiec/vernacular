@@ -120,12 +120,12 @@ public final class BranchActions {
 		return mergeAction;
 	}
 
-	/** Enables the actions from the document's state. */
+	/** Enables the actions from the document's state; the tooltip of one that is disabled says why. */
 	public void update() {
-		boolean movable = document.canSwitchBranch();
-		switchAction.setEnabled(movable);
-		newAction.setEnabled(movable);
-		mergeAction.setEnabled(document.getBranches() != null && !document.isReadOnly());
+		String whyNot = document.whyCantSwitchBranch();
+		DocumentActions.enable(switchAction, whyNot);
+		DocumentActions.enable(newAction, whyNot);
+		DocumentActions.enable(mergeAction, document.whyCantMergeBranch());
 	}
 
 	private void switchBranch() {

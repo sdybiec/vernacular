@@ -12,8 +12,11 @@ package com.humanfactor.emf.vernacular.cdo.ui;
 import java.util.Map;
 
 import org.eclipse.emf.common.util.Monitor;
+import org.eclipse.osgi.util.NLS;
 
 import com.humanfactor.emf.vernacular.app.OfflineEngine;
+import com.humanfactor.emf.vernacular.app.ServerFeature;
+import com.humanfactor.emf.vernacular.cdo.ui.messages.Messages;
 
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentException;
@@ -65,6 +68,13 @@ public final class CdoOffline implements OfflineEngine {
 	@Override
 	public void sync(EDocument document, Map<String, Object> options, Monitor monitor) throws EDocumentException {
 		((CdoDocument) document).sync(options, monitor);
+	}
+
+	/** The local copy has neither, whatever the repository keeps. */
+	@Override
+	public String whyMissing(EDocument document, ServerFeature feature) {
+		return NLS.bind(feature == ServerFeature.HISTORY ? Messages.CdoOffline_noHistory : Messages.CdoOffline_noBranches,
+				document.getDisplayName());
 	}
 
 	/** Opens in offline mode, checking the repository out into a local copy if there is none yet. */

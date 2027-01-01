@@ -20,6 +20,8 @@ public final class Messages extends NLS {
 	public static String ModelDocument_branchNotShown;
 	public static String ModelDocument_commitFirst;
 	public static String ModelDocument_createdBranch;
+	public static String ModelDocument_fileBranches;
+	public static String ModelDocument_fileHistory;
 	public static String ModelDocument_import;
 	public static String ModelDocument_importRefused;
 	public static String ModelDocument_lockedBy;
@@ -31,6 +33,8 @@ public final class Messages extends NLS {
 	public static String ModelDocument_noRoot;
 	public static String ModelDocument_noSharedModelIsOpen;
 	public static String ModelDocument_notImported;
+	public static String ModelDocument_notSharedBranches;
+	public static String ModelDocument_notSharedHistory;
 	public static String ModelDocument_notWritten;
 	public static String ModelDocument_nothingToImport;
 	public static String ModelDocument_oneError;

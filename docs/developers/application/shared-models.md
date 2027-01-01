@@ -151,3 +151,9 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   `SharedModels` and `OfflineActions` add the three actions once between them, and `DocumentActions.addBranchActions`
   adds them in an application with neither. Applications add their own File menu actions after
   these with `DocumentActions.addMenuAction`.
+- **What the repository lacks.** History and the branch commands are disabled for a model that hasn't got them, and
+  their tooltips say why: it is a file, a local copy, or in a repository that keeps none. `ModelDocument.whyMissing`
+  gives the reason, and `addMissingReason` adds one for an engine of your own. **File > Repository
+  Information** lists what the model's repository offers and the server settings it lacks for the rest, and copies them
+  as text for the [server's administrator](../../operators/cdo.md#repository-setup). For a local copy it asks the server.
+  Show it another way with `SharedModels.setRepositoryInformation`.

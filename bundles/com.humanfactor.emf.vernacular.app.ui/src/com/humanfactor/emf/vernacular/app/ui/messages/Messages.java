@@ -111,8 +111,6 @@ public final class Messages extends NLS {
 	public static String HistoryView_historyOnBranch;
 	public static String HistoryView_merge;
 	public static String HistoryView_newBranchFromThisCommit;
-	public static String HistoryView_noHistory;
-	public static String HistoryView_notShared;
 	public static String HistoryView_open;
 	public static String HistoryView_openASharedModelToSee;
 	public static String HistoryView_openFailed;

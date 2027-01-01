@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 import org.eclipse.emf.cdo.CDOObject;
@@ -30,7 +32,9 @@ import org.eclipse.emf.spi.cdo.InternalCDOView;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.osgi.util.NLS;
+import org.eclipse.swt.custom.BusyIndicator;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictDialog;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictResolver;
@@ -39,6 +43,7 @@ import com.humanfactor.emf.vernacular.app.ui.shared.SharedStateAdapterFactory;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.QuerySearch;
+import com.humanfactor.emf.vernacular.app.ServerFeature;
 import com.humanfactor.emf.vernacular.app.ui.DocumentActions;
 import com.humanfactor.emf.vernacular.app.ui.HistoryView;
 import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
@@ -55,6 +60,7 @@ import com.humanfactor.emf.bindery.core.EDocumentListener;
 import com.humanfactor.emf.bindery.core.EDocumentLocks;
 import com.humanfactor.emf.bindery.engine.cdo.CdoDocument;
 import com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine;
+import com.humanfactor.emf.bindery.engine.cdo.CdoRepository;
 import com.humanfactor.emf.vernacular.cdo.ui.messages.Messages;
 
 /**
@@ -74,8 +80,12 @@ import com.humanfactor.emf.vernacular.cdo.ui.messages.Messages;
  * <p>
  * File &gt; Switch Branch..., New Branch... and Merge Branch...
  * ({@link com.humanfactor.emf.vernacular.app.ui.BranchActions}) are enabled when the repository
- * has branches; conflicts from a merge go to the {@link ConflictDialog} like a
+ * has branches, and say why when it hasn't; conflicts from a merge go to the {@link ConflictDialog} like a
  * commit's.
+ * <p>
+ * File &gt; Repository Information shows what the model's repository offers,
+ * and which settings of its server it lacks for the rest
+ * ({@link RepositoryInformationDialog}).
  * <p>
  * Lock and Unlock are object actions on the shared model's objects
  * ({@link #getLockAction()}, {@link #getUnlockAction()}), added to the
@@ -110,6 +120,7 @@ public final class SharedModels {
 	private final IAction rollbackAction = action(Messages.SharedModels_rollback, this::rollback);
 	private final IAction resolveAction = action(Messages.SharedModels_resolveConflicts, this::resolveConflicts);
 	private final IAction historyAction;
+	private final IAction repositoryAction = action(Messages.SharedModels_repositoryInformation, this::showRepository);
 
 	private final ObjectAction lockAction = ObjectAction
 			.matching(this::lockable, "com.humanfactor.emf.vernacular.cdo.ui.lock", Messages.SharedModels_lock)
@@ -120,6 +131,9 @@ public final class SharedModels {
 			.enabledWhen(objects -> whyNot(objects, EDocumentLocks.LockState.YOURS))
 			.performing((domain, objects) -> unlock(objects));
 
+	private BiConsumer<Shell, CdoRepository> repositoryInformation = (shell, repository) -> new RepositoryInformationDialog(
+			shell, repository).open();
+	private final BiFunction<EDocument, ServerFeature, String> missingReason = SharedModels::whyMissing;
 	private ConflictResolver resolver = ConflictResolver.dialog();
 	/** Given in place of the document's, or {@code null}. */
 	private ValueEditors valueEditors;
@@ -196,6 +210,8 @@ public final class SharedModels {
 		commitAction.setId("com.humanfactor.emf.vernacular.cdo.ui.commit");
 		rollbackAction.setId("com.humanfactor.emf.vernacular.cdo.ui.rollback");
 		resolveAction.setId("com.humanfactor.emf.vernacular.cdo.ui.resolveConflicts");
+		repositoryAction.setId("com.humanfactor.emf.vernacular.cdo.ui.repositoryInformation");
+		document.addMissingReason(missingReason);
 		document.addLabelLayer(below -> {
 			SharedStateAdapterFactory layer = new SharedStateAdapterFactory(below,
 					() -> document.getEDocument() instanceof CdoDocument cdo && !cdo.isOffline() ? cdo : null);
@@ -208,7 +224,9 @@ public final class SharedModels {
 		actions.addSaveAction(rollbackAction);
 		actions.addSaveAction(resolveAction);
 		historyAction = actions.addHistoryAction();
-		actions.addBranchActions();
+		actions.addBranchActions().update();
+		actions.addMenuAction(repositoryAction);
+		actions.update();
 		com.humanfactor.emf.vernacular.edit.Interaction interaction = document.getInteraction();
 		if (interaction.getActions().stream().noneMatch(action -> action.getId().equals(lockAction.getId()))) {
 			interaction.action(lockAction).action(unlockAction);
@@ -291,6 +309,17 @@ public final class SharedModels {
 		return historyAction;
 	}
 
+	/** Repository Information: shows what the open model's repository offers, and the settings it lacks for the rest. */
+	public IAction getRepositoryInformationAction() {
+		return repositoryAction;
+	}
+
+	/** Shows a repository's information another way than with a {@link RepositoryInformationDialog}, such as in tests. */
+	public SharedModels setRepositoryInformation(BiConsumer<Shell, CdoRepository> information) {
+		this.repositoryInformation = Objects.requireNonNull(information, "information");
+		return this;
+	}
+
 	/** Asks about conflicts another way, such as in tests. */
 	public SharedModels setConflictResolver(ConflictResolver resolver) {
 		this.resolver = Objects.requireNonNull(resolver, "resolver");
@@ -315,6 +344,45 @@ public final class SharedModels {
 		rollbackAction.setEnabled(writable && document.isDirty());
 		resolveAction.setEnabled(writable && (document.hasConflicts() || !document.getKeyConflicts().isEmpty()));
 		openSharedAction.setEnabled(!sharedEngines().isEmpty());
+		DocumentActions.enable(repositoryAction, document.isOpen() && document.getEDocument() instanceof CdoDocument ? null
+				: Messages.SharedModels_noRepository);
+	}
+
+	/** What the repository of a model worked on online lacks, from its settings; {@code null} for other models. */
+	private static String whyMissing(EDocument open, ServerFeature feature) {
+		CdoRepository repository = open instanceof CdoDocument cdo ? cdo.getRepository() : null;
+		boolean history = feature == ServerFeature.HISTORY;
+		if (repository == null || repository.offers(history ? CdoRepository.Offer.HISTORY : CdoRepository.Offer.BRANCHES)) {
+			return null;
+		}
+		return NLS.bind(history ? Messages.SharedModels_noHistory : Messages.SharedModels_noBranches,
+				open.getDisplayName(), RepositoryInformationDialog.name(repository));
+	}
+
+	/** Shows what the open model's repository offers; for a local copy, it asks the server. */
+	private void showRepository() {
+		if (!document.isOpen() || !(document.getEDocument() instanceof CdoDocument cdo)) {
+			return;
+		}
+		Shell shell = actions.getShellProvider().getShell();
+		CdoRepository[] repository = { cdo.getRepository() };
+		EDocumentException[] failure = new EDocumentException[1];
+		if (repository[0] == null) {
+			for (EDocumentEngine engine : sharedEngines()) {
+				BusyIndicator.showWhile(Display.getCurrent(), () -> {
+					try {
+						repository[0] = ((CdoDocumentEngine) engine).getRepository(cdo.getURI(), document.getOptions(), null);
+					} catch (EDocumentException e) {
+						failure[0] = e;
+					}
+				});
+			}
+		}
+		if (failure[0] != null) {
+			actions.getInteraction().showError(shell, Messages.SharedModels_repositoryFailed, failure[0].getDiagnostic());
+		} else if (repository[0] != null) {
+			repositoryInformation.accept(shell, repository[0]);
+		}
 	}
 
 	/**
@@ -548,6 +616,7 @@ public final class SharedModels {
 	/** Stops following the document. */
 	public void dispose() {
 		installed.remove(document, this);
+		document.removeMissingReason(missingReason);
 		actions.removeSaveFailureHandler(saveFailureHandler);
 		document.removeListener(listener);
 		if (stack != null) {

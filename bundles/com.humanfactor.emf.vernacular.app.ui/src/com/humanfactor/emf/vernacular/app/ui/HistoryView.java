@@ -37,6 +37,7 @@ import org.eclipse.ui.WorkbenchException;
 import org.eclipse.ui.part.ViewPart;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ServerFeature;
 import com.humanfactor.emf.vernacular.app.OfflineModels;
 import com.humanfactor.emf.vernacular.app.ui.shared.ComparisonDialog;
 import com.humanfactor.emf.vernacular.app.ui.shared.HistoryComparison;
@@ -300,8 +301,7 @@ public class HistoryView extends ViewPart {
 		if (history == null) {
 			list(List.of());
 			setContentDescription(document == null || !document.isOpen() ? NO_MODEL
-					: NLS.bind(OfflineModels.isOffline(document) && !OfflineModels.isShared(document)
-							? Messages.HistoryView_notShared : Messages.HistoryView_noHistory, document.getDisplayName()));
+					: document.whyMissing(ServerFeature.HISTORY));
 			updateActions();
 			return;
 		}
