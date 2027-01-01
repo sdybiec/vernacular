@@ -1275,7 +1275,7 @@ Cambium (SPI-05). Vernacular supports it as a third offline engine: `com.humanfa
 contributes its `OfflineEngine` binding, with Share and Checkout as for Vellum, and the optional
 `com.humanfactor.emf.vernacular.emfstore.feature` installs the engine, its migrator and the binding. EMFStore
 1.9.0's client isn't shipped; Vernacular's repository references EMFStore's own site for it. Bindery has since
-moved to EMFStore 2.16.0, from a [fork](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that maintains it
+moved to EMFStore 2.16.1, from a [fork](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that maintains it
 on Java 21, and Vernacular with it: the repository references the fork's site, and servers have to be the fork's
 too. The migrator is now the fork's as well, `org.eclipse.emf.emfstore.migration.cambium`. It keeps upgraders of its own, so
 `ModelEvolution.register` tells the offline bindings of the model's versions (`OfflineEngine.registerUpgrader`), and the EMFStore
@@ -3268,7 +3268,7 @@ desktop users already have to the browser.
   have none, since there are more items than letters that suit them. `AccessKeysTest` checks the menu bar's menus in English and in German.
 - **Athenaeum's rule messages** (built) are keys with English and German texts, as Librarian's are, in a properties file beside each package's model file. The rule in its code, and its quick fix, have theirs there too.
 - **A generated CDO application is used in a test** (built). `releng/application-check` starts the development server as its own process. The generated application stores a library on it and commits a change, and a second run opens it again.
-- **Bindery's location dialog** gets a name for its tree, which screen readers need, and texts that can be translated, with German ones. Today its title, labels and buttons are English in every language.
+- **Bindery's location dialog** (built) has a name for its tree, which screen readers need, and texts that can be translated, with German ones.
 
 #### A lost connection
 
@@ -3286,18 +3286,21 @@ Bindery tells listeners when a document's connection is lost, and when it is bac
 
 #### No freezing
 
-A request that is under way when the server goes away waits for Net4j's whole timeout, 10 seconds, and the window with it. Bindery ends such a request once the connection is known to be lost, with the error for a lost
-connection (EDOC-602). That leaves a server that stays connected and doesn't answer, where only the timeout can tell; such a request goes on waiting for it. A test stops a server in the middle of a request and measures both cases.
+Built, in Bindery. A request that was under way when the server went away waited for Net4j's whole timeout, 10 seconds, and the window with it. Bindery now ends such a request once the connection is known to be lost, with the
+error for a lost connection (EDOC-602). That leaves a server that stays connected and doesn't answer, where only the timeout can tell; such a request goes on waiting for it. Tests cover both cases.
 
 #### Changes that arrive while a view reads
 
-CDO brings in other users' commits on a thread of its own, while views, validation and labels read the same objects on the display thread. EMF's lists aren't made for that. One of stage 46's tests failed this way, in the
-test's own code; no view has been seen to. So the first step is to find out:
+Built. CDO brings in other users' commits on a thread of its own, while views, validation and labels read the same objects on the display thread. EMF's lists aren't made for that. `SharedUnderLoadTest` has one user commit
+about 25 times a second while the other's tree, table and form are refreshed without a pause, for generated and dynamic models. It failed: trees and tables met lists that were changing.
 
-1. A test commits many changes from one user while the other's navigator, a table and a form are open, expanded and refreshed without a pause, for both generated and dynamic models.
-2. If nothing fails, the test stays and this item is done.
-3. If something does, the change has to be applied while the display thread waits, in Bindery's engine rather than in each view. How it does that without the two threads waiting for each other is decided then, with what the
-   test shows.
+So the changes now come in on the display's thread, between the views' own work:
+
+- **In Bindery's engine.** `ModelDocument` names the display's thread when it opens a model (`EDocument.OPTION_CHANGE_THREAD`). Each commit waits until that thread gets to it.
+- **Without waiting for itself.** When the display's thread waits for a change, such as for its own commit to come back, the engine applies what has come meanwhile. No second thread is involved, so two can't wait for each
+  other. The window's commits took under 0.1 seconds in the test.
+- **Deleted meanwhile.** An object can be read while the news of its deletion waits for the thread. It is shown as it was.
+- **The rule that remains.** The display's thread must not wait for another that saves or switches branches, unless it runs its event loop.
 
 #### After a crash
 

@@ -14,8 +14,11 @@ nothing more:
 - **Other users' commits** arrive as one change batch each, as a local command does: each label,
   derived value and decoration they affect updates once. Reactions don't run for them, since the
   committing user's application already ran them, and they put nothing on the command stack or
-  mark the document dirty. `DocumentListener.changedByOthers` follows each, on the display thread
-  in a workbench application (`setSharedEventExecutor` elsewhere).
+  mark the document dirty. In a workbench application they come in on the display thread, between
+  the window's own work, so no view reads a list while it changes, and
+  `DocumentListener.changedByOthers` follows each. Elsewhere, pass `setSharedEventExecutor` an
+  `EDocumentChangeThread`, such as Bindery's `EDocumentDisplayThread`, before opening a model. Don't
+  let that thread wait for another that saves or switches branches, unless it runs its event loop.
 - **Loading.** Opening loads the whole model into memory, whatever its size, since Vernacular follows
   every object to keep labels and derived values up to date. Bindery fetches it in a few requests, so
   distance to the server matters little: a library of 33,900 objects opens in 2 to 3 seconds, also when

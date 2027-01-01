@@ -16,6 +16,8 @@ import java.util.WeakHashMap;
 
 import org.eclipse.jface.window.IShellProvider;
 import org.eclipse.swt.widgets.Display;
+
+import com.humanfactor.emf.bindery.ui.EDocumentDisplayThread;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 
 /**
@@ -34,8 +36,8 @@ public final class DocumentHost {
 
 	/**
 	 * Asks a document's questions, such as whether to upgrade an old model or
-	 * to save despite a warning, and reports other users' changes on the
-	 * current display's thread.
+	 * to save despite a warning, and brings in and reports other users'
+	 * changes on the current display's thread.
 	 *
 	 * @param shell where the questions are asked
 	 */
@@ -51,11 +53,7 @@ public final class DocumentHost {
 	}
 
 	static void deliverOn(ModelDocument document, Display display) {
-		document.setSharedEventExecutor(runnable -> {
-			if (!display.isDisposed()) {
-				display.asyncExec(runnable);
-			}
-		});
+		document.setSharedEventExecutor(new EDocumentDisplayThread(display));
 	}
 
 	/** Has someone else answer a document's questions from now on. */

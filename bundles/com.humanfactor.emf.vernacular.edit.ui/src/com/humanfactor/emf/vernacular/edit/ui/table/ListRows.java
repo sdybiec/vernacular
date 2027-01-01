@@ -22,6 +22,9 @@ import org.eclipse.emf.common.notify.impl.AdapterImpl;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
+
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
@@ -73,6 +76,26 @@ final class ListRows {
 	ListRows(List<Column> columns, Changes changes) {
 		this.changes = changes;
 		this.columnPaths = paths(columns);
+	}
+
+	/**
+	 * Shows a change in a control: at once, or soon if the change comes on
+	 * another thread than the display's, as another user's can.
+	 */
+	static void show(Control control, Runnable change) {
+		if (control.isDisposed()) {
+			return;
+		}
+		Display display = control.getDisplay();
+		if (display.getThread() == Thread.currentThread()) {
+			change.run();
+			return;
+		}
+		display.asyncExec(() -> {
+			if (!control.isDisposed()) {
+				change.run();
+			}
+		});
 	}
 
 	private static List<ModelPath> paths(List<Column> columns) {

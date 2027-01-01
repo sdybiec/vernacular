@@ -174,12 +174,12 @@ public class ModelGrid {
 		this.rows = new ListRows(this.columns, new ListRows.Changes() {
 			@Override
 			public void rowsChanged() {
-				viewer.refresh();
+				ListRows.show(viewer.getControl(), viewer::refresh);
 			}
 
 			@Override
 			public void rowChanged(EObject row) {
-				ModelGrid.this.rowChanged(row);
+				ListRows.show(viewer.getControl(), () -> ModelGrid.this.rowChanged(row));
 			}
 		});
 		viewer = new Viewer(parent);

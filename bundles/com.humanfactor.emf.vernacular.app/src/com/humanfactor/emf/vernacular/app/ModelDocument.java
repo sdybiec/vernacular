@@ -62,6 +62,7 @@ import com.humanfactor.emf.bindery.core.AdapterFactoryProvider;
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocument.UnsavedChanges;
 import com.humanfactor.emf.bindery.core.EDocumentBranches;
+import com.humanfactor.emf.bindery.core.EDocumentChangeThread;
 import com.humanfactor.emf.bindery.core.EDocumentCommandStack;
 import com.humanfactor.emf.bindery.core.EDocumentCommit;
 import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
@@ -414,6 +415,10 @@ public class ModelDocument {
 	 * {@link DocumentListener#conflictsChanged conflictsChanged}, with an
 	 * executor: a workbench application gives the display's {@code asyncExec}.
 	 * By default they run at once, on the engine's thread.
+	 * <p>
+	 * With an {@link EDocumentChangeThread}, as a workbench application gives
+	 * for its display, the commits themselves come into models opened from
+	 * then on there too, so that no view reads a list while it changes.
 	 */
 	public void setSharedEventExecutor(java.util.concurrent.Executor executor) {
 		this.sharedEvents = Objects.requireNonNull(executor, "executor");
@@ -1629,6 +1634,9 @@ public class ModelDocument {
 	/** The options for one Bindery action: the caller's, and this document's item providers and domains. */
 	private Map<String, Object> actionOptions() {
 		Map<String, Object> result = new HashMap<>(options);
+		if (sharedEvents instanceof EDocumentChangeThread) {
+			result.putIfAbsent(EDocument.OPTION_CHANGE_THREAD, sharedEvents);
+		}
 		result.put(EDocument.OPTION_ADAPTER_FACTORY_PROVIDER, (AdapterFactoryProvider) () -> adapterFactory);
 		result.put(EDocument.OPTION_EDITING_DOMAIN_FACTORY, new EDocumentEditingDomainFactory() {
 			@Override
