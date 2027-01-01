@@ -173,7 +173,7 @@ public final class SharedModels {
 		@Override
 		public void closed(ModelDocument closed) {
 			follow();
-			update();
+			refresh();
 		}
 
 		@Override

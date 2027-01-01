@@ -27,6 +27,7 @@ import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.common.notify.impl.NotificationImpl;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.edit.provider.IEditingDomainItemProvider;
 import org.eclipse.emf.edit.provider.IItemColorProvider;
 import org.eclipse.emf.edit.provider.IItemFontProvider;
@@ -99,7 +100,10 @@ public class SharedStateAdapterFactory extends LayerAdapterFactory {
 
 	private final Supplier<EDocument> document;
 	private final Map<Overlay, Placement> placements = Collections.synchronizedMap(new EnumMap<>(Overlay.class));
+	/** The objects of {@link #followed} shown so far, with their overlays. */
 	private final Map<EObject, Set<Overlay>> shown = Collections.synchronizedMap(new WeakHashMap<>());
+	/** Guarded by {@link #shown}. */
+	private EDocument followed;
 	private volatile Predicate<EDocument> outOfDate = shared -> false;
 
 	/**
@@ -197,11 +201,7 @@ public class SharedStateAdapterFactory extends LayerAdapterFactory {
 	public Object decorate(Object image, Object object) {
 		Set<Overlay> overlays = getOverlays(object);
 		if (object instanceof EObject eObject) {
-			if (overlays.isEmpty()) {
-				shown.putIfAbsent(eObject, overlays);
-			} else {
-				shown.put(eObject, overlays);
-			}
+			remember(eObject, overlays);
 		}
 		if (image == null || overlays.isEmpty()) {
 			return image;
@@ -216,6 +216,32 @@ public class SharedStateAdapterFactory extends LayerAdapterFactory {
 		return DecoratedImage.decorate(image, decorations);
 	}
 
+	private void remember(EObject object, Set<Overlay> overlays) {
+		synchronized (shown) {
+			EDocument shared = follow();
+			Resource resource = object.eResource();
+			if (shared == null || !shared.isOpen() || resource == null
+					|| resource.getResourceSet() != shared.getEditingDomain().getResourceSet()) {
+				return; // nothing to refresh, or a view still shows the model that was open before
+			}
+			if (overlays.isEmpty()) {
+				shown.putIfAbsent(object, overlays);
+			} else {
+				shown.put(object, overlays);
+			}
+		}
+	}
+
+	/** Forgets the objects of a document that isn't open any more: those of a closed CDO model can't be read. */
+	private EDocument follow() {
+		EDocument shared = document.get();
+		if (shared != followed) {
+			shown.clear();
+			followed = shared;
+		}
+		return shared;
+	}
+
 	/**
 	 * Checks the objects shown so far again, and updates the label of each one
 	 * whose overlays changed, such as after Commit, Rollback or another user's
@@ -224,6 +250,7 @@ public class SharedStateAdapterFactory extends LayerAdapterFactory {
 	public void refresh() {
 		List<EObject> changed = new ArrayList<>();
 		synchronized (shown) {
+			follow();
 			for (Map.Entry<EObject, Set<Overlay>> entry : shown.entrySet()) {
 				Set<Overlay> now = getOverlays(entry.getKey());
 				if (!now.equals(entry.getValue())) {
@@ -238,6 +265,7 @@ public class SharedStateAdapterFactory extends LayerAdapterFactory {
 	private void refreshAll() {
 		List<EObject> all;
 		synchronized (shown) {
+			follow();
 			all = new ArrayList<>(shown.keySet());
 		}
 		all.forEach(this::fireLabelUpdate);

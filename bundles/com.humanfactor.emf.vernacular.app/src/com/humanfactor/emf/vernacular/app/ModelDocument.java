@@ -1826,32 +1826,36 @@ public class ModelDocument {
 			validation.setEditingDomain(domain, validationScope());
 		}
 		attachReactions();
-		if (previous != null) {
-			closeQuietly(previous);
-		}
-		if (next != null) {
-			next.getCommandStack().addSaveNeededListener(saveNeededListener);
-			// Around the batching, so the changes reactions make and undo are in the command's batch.
-			next.getCommandStack().addExecutionListener(reactionsEnding);
-			next.getCommandStack().addExecutionListener(batching);
-			next.getCommandStack().addExecutionListener(reactionsStarting);
-			if (next.getConflicts() != null) {
-				next.addListener(incoming);
-				next.getCommandStack().addCommandStackListener(conflictWatch);
+		try {
+			if (next != null) {
+				next.getCommandStack().addSaveNeededListener(saveNeededListener);
+				// Around the batching, so the changes reactions make and undo are in the command's batch.
+				next.getCommandStack().addExecutionListener(reactionsEnding);
+				next.getCommandStack().addExecutionListener(batching);
+				next.getCommandStack().addExecutionListener(reactionsStarting);
+				if (next.getConflicts() != null) {
+					next.addListener(incoming);
+					next.getCommandStack().addCommandStackListener(conflictWatch);
+				}
+				VernacularCommands commands = VernacularCommands.of(domain);
+				if (next.getLocks() != null && commands != null) {
+					commands.addGuard(object -> lockedByOthers(next, object));
+				}
+				// So views, forms and the guard find the domain from an object, whatever made its resource set.
+				ResourceSet resources = domain.getResourceSet();
+				if (!(resources instanceof IEditingDomainProvider) && EcoreUtil.getExistingAdapter(resources,
+						IEditingDomainProvider.class) == null) {
+					resources.eAdapters().add(new AdapterFactoryEditingDomain.EditingDomainProvider(domain));
+				}
+				fire(listener -> listener.opened(this));
+			} else {
+				fire(listener -> listener.closed(this));
 			}
-			VernacularCommands commands = VernacularCommands.of(domain);
-			if (next.getLocks() != null && commands != null) {
-				commands.addGuard(object -> lockedByOthers(next, object));
+		} finally {
+			// After views let go of its objects, since those of a closed CDO model can't be read.
+			if (previous != null) {
+				closeQuietly(previous);
 			}
-			// So views, forms and the guard find the domain from an object, whatever made its resource set.
-			ResourceSet resources = domain.getResourceSet();
-			if (!(resources instanceof IEditingDomainProvider) && EcoreUtil.getExistingAdapter(resources,
-					IEditingDomainProvider.class) == null) {
-				resources.eAdapters().add(new AdapterFactoryEditingDomain.EditingDomainProvider(domain));
-			}
-			fire(listener -> listener.opened(this));
-		} else {
-			fire(listener -> listener.closed(this));
 		}
 		fireDirtyIfChanged();
 	}

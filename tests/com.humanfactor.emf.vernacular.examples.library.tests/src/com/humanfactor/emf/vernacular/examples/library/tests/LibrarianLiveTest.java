@@ -396,6 +396,26 @@ class LibrarianLiveTest {
 		assertEquals(List.of(), document.getValidation().getTracker().getObjectsWithProblems());
 	}
 
+	/** CDO's objects can't be read any more once their model is closed, not even by the menus' Cut. */
+	@Test
+	void theModelClosesWhileABookIsSelected() throws Exception {
+		share();
+		document.close();
+		ok(document.open(uri));
+		settle();
+		LibraryNavigator navigator = (LibraryNavigator) page().findView(LibraryNavigator.ID);
+		page().activate(navigator);
+		navigator.showTab(navigator.getTabs().get(1));
+		navigator.getViewer().setSelection(new StructuredSelection(book(document.getRoot(), "Dune")), true);
+		navigator.getOpenInTableAction().run();
+		settle();
+
+		document.close();
+		settle();
+		assertTrue(navigator.getViewer().getStructuredSelection().isEmpty());
+		assertEquals("Librarian", windowTitle());
+	}
+
 	/** The texts of the bars that can be seen, which are links, as users read them. */
 	private static List<String> bars(Control in, String message) {
 		List<String> texts = new ArrayList<>();
