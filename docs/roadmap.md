@@ -736,9 +736,9 @@ Goal: a lost connection, a crash or a server that stops answering costs a user o
 |---|---|
 | ✅ | Design note and roadmap for stages 47 and 48 |
 | ✅ | Loose ends: access keys in the English menus, Athenaeum's rule messages in German, a generated CDO application used on a server in a test |
-| ⬜ | Bindery: the location dialog's tree named, and its texts translatable |
-| ⬜ | Bindery: a request ends when its connection is lost, so the window doesn't freeze |
-| ⬜ | Changes that arrive while a view reads: a test under load, and a fix if it fails |
+| ✅ | Bindery: the location dialog's tree named, and its texts translatable |
+| ✅ | Bindery: a request ends when its connection is lost, so the window doesn't freeze |
+| ✅ | Changes that arrive while a view reads: a test under load, and Bindery brings them in on the display's thread |
 | ⬜ | Bars for a lost connection and lost locks, and commands disabled with the reason |
 | ⬜ | Uncommitted changes offered again after a crash |
 | ⬜ | Librarian, and the guide with a lost connection and a recovery |
