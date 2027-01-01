@@ -10,6 +10,8 @@
 package com.humanfactor.emf.vernacular.cdo.tests;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,19 +34,23 @@ import org.eclipse.net4j.util.lifecycle.LifecycleUtil;
 
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
 import com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine;
+import com.humanfactor.emf.vernacular.cdo.server.DevelopmentServer;
 
 /**
- * A CDO server in memory with one repository, reached over Net4j's in-process
- * transport under a name of its own, so tests don't share state; as Bindery's
- * CDO tests run one.
+ * A CDO server of the test's own: the development server, or for a repository
+ * that lacks something, one in memory, reached over Net4j's in-process
+ * transport under a name of its own.
  */
 final class CdoTestServer implements AutoCloseable {
 
 	private static final AtomicInteger COUNT = new AtomicInteger();
 	private static final Set<IManagedContainer> PREPARED = Collections.newSetFromMap(new WeakHashMap<>());
 
-	/** Connects engines to in-memory servers by name. */
-	private static final CdoDocumentEngine.Connector JVM = (container, server) -> {
+	/** Connects engines to the development server by its port, and to servers in this process by name. */
+	private static final CdoDocumentEngine.Connector CONNECTOR = (container, server) -> {
+		if (server.contains(":")) {
+			return CdoDocumentEngine.TCP.connect(container, server);
+		}
 		synchronized (PREPARED) {
 			if (PREPARED.add(container)) {
 				JVMUtil.prepareContainer(container);
@@ -53,37 +59,33 @@ final class CdoTestServer implements AutoCloseable {
 		return JVMUtil.getConnector(container, server);
 	};
 
-	private final String name = "vernacular" + COUNT.incrementAndGet();
-	private final IManagedContainer container = ContainerUtil.createContainer();
+	private final String name;
+	private final AutoCloseable server;
 
-	CdoTestServer(String repository) {
-		this(repository, true);
+	/** The development server, which offers everything. */
+	CdoTestServer() {
+		DevelopmentServer development;
+		try {
+			development = DevelopmentServer.startInMemory();
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+		name = development.getRepositoryURI().authority();
+		server = development;
 	}
 
 	/**
+	 * A server that can't be worked on offline.
+	 *
 	 * @param branches whether the repository keeps history and branches
-	 *                 (ON-06); the store's default, without this, is that it
-	 *                 does
+	 *                 (ON-06)
+	 * @param queries  whether the server runs OCL queries (Bindery's ON-05), with
+	 *                 CDO's OCL query handler
 	 */
-	CdoTestServer(String repository, boolean branches) {
-		this(repository, branches, true);
-	}
-
-	/**
-	 * @param queries whether the server runs OCL queries (Bindery's ON-05), with
-	 *                CDO's OCL query handler
-	 */
-	CdoTestServer(String repository, boolean branches, boolean queries) {
-		this(repository, branches, queries, false);
-	}
-
-	/**
-	 * @param workspaces whether clients may check the repository out into a
-	 *                   local copy to work on offline (Bindery's CDO offline
-	 *                   mode), which needs IDs made on the client, history and
-	 *                   branches
-	 */
-	CdoTestServer(String repository, boolean branches, boolean queries, boolean workspaces) {
+	CdoTestServer(boolean branches, boolean queries) {
+		name = "vernacular" + COUNT.incrementAndGet();
+		IManagedContainer container = ContainerUtil.createContainer();
+		server = () -> LifecycleUtil.deactivate(container);
 		Net4jUtil.prepareContainer(container);
 		JVMUtil.prepareContainer(container);
 		CDONet4jServerUtil.prepareContainer(container);
@@ -91,13 +93,9 @@ final class CdoTestServer implements AutoCloseable {
 			OCLQueryHandler.prepareContainer(container);
 		}
 		LifecycleUtil.activate(container);
-		Map<String, String> props = new HashMap<>(Map.of(IRepository.Props.OVERRIDE_UUID, repository,
-				IRepository.Props.SUPPORTING_AUDITS, String.valueOf(branches || workspaces),
-				IRepository.Props.SUPPORTING_BRANCHES, String.valueOf(branches || workspaces)));
-		if (workspaces) {
-			props.put(IRepository.Props.ID_GENERATION_LOCATION, "CLIENT");
-		}
-		IRepository repo = CDOServerUtil.createRepository(repository, MEMStoreUtil.createMEMStore(), props);
+		Map<String, String> props = new HashMap<>(Map.of(IRepository.Props.SUPPORTING_AUDITS, String.valueOf(branches),
+				IRepository.Props.SUPPORTING_BRANCHES, String.valueOf(branches)));
+		IRepository repo = CDOServerUtil.createRepository(DevelopmentServer.DEFAULT_REPOSITORY, MEMStoreUtil.createMEMStore(), props);
 		if (!queries) {
 			// Under OSGi, CDO finds its OCL query handler through the extension
 			// registry: offer none.
@@ -115,14 +113,14 @@ final class CdoTestServer implements AutoCloseable {
 	/** @return engines with a CDO engine of their own, as another client would have */
 	static EDocumentEngines client() {
 		EDocumentEngines engines = new EDocumentEngines();
-		engines.register(new CdoDocumentEngine(() -> engines, JVM), "cdo");
+		engines.register(new CdoDocumentEngine(() -> engines, CONNECTOR), "cdo");
 		return engines;
 	}
 
 	/** @return engines with a CDO engine of their own that keeps local copies for offline work in {@code folder} */
 	static EDocumentEngines client(File folder) {
 		EDocumentEngines engines = new EDocumentEngines();
-		CdoDocumentEngine engine = new CdoDocumentEngine(() -> engines, JVM);
+		CdoDocumentEngine engine = new CdoDocumentEngine(() -> engines, CONNECTOR);
 		engine.setOfflineFolder(folder);
 		engines.register(engine, "cdo");
 		return engines;
@@ -135,6 +133,10 @@ final class CdoTestServer implements AutoCloseable {
 
 	@Override
 	public void close() {
-		LifecycleUtil.deactivate(container);
+		try {
+			server.close();
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
 	}
 }

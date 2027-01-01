@@ -44,7 +44,48 @@ nothing more:
   refreshes views as other users' commits do. Vellum's models have branches too, and
   [keep a local copy of each](offline.md#branches).
 
-`com.humanfactor.emf.vernacular.cdo.ui`, in the same feature, shows them in a workbench application. Install it
+## A server to develop with
+
+`com.humanfactor.emf.vernacular.cdo.server.feature` is a CDO server that starts with one command. Install it into the
+Eclipse IDE, or any other Eclipse, and run:
+
+```sh
+eclipse -nosplash -application com.humanfactor.emf.vernacular.cdo.server.application -folder my-server
+```
+
+It says where it runs, and goes on until Ctrl+C:
+
+```text
+The CDO server is running at cdo://localhost:2036/repo
+```
+
+Open and save models under that address, such as `cdo://localhost:2036/repo/branch.library`. The repository has
+history, branches, IDs made on the client, queries and the check for duplicate keys, so everything on this page and
+[offline work](offline.md) can be tried.
+
+| Argument | Default |
+|---|---|
+| `-folder`, where the server keeps its database. It goes on with what is there; delete the folder to start again | `cdo-server`, in the current folder |
+| `-port`, or 0 for any that is free | 2036 |
+| `-repository`, the repository's name | `repo` |
+
+With Vernacular's projects in the workspace, the launch configuration **CDO Development Server** does the same.
+
+**In tests**, `DevelopmentServer.startInMemory()` starts one on a free port, with an empty repository that goes when it
+is closed:
+
+```java
+try (DevelopmentServer server = DevelopmentServer.startInMemory()) {
+    document.saveAs(server.getDocumentURI("branch.library"));
+}
+```
+
+It is for development only: just this computer can reach it, and it asks for no sign-in. For a team's server, see
+[CDO servers](../../operators/cdo.md#a-cdo-serverxml-with-everything).
+
+## In a workbench application
+
+`com.humanfactor.emf.vernacular.cdo.ui`, in the same feature as Bindery's engine, shows them in a workbench application. Install it
 when the application creates its advisor:
 
 ```java

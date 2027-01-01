@@ -40,6 +40,13 @@ built and tested with:
 |---|---|---|---|
 | `com.humanfactor.emf.bindery.engine.cdo.offline` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 
+`com.humanfactor.emf.vernacular.cdo.server.feature`, a CDO server for developers, ships one more, and
+`com.humanfactor.emf.bindery.keys` again:
+
+| Bundles | Project | Provider | License |
+|---|---|---|---|
+| `com.humanfactor.emf.bindery.engine.cdo.server` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+
 `com.humanfactor.emf.vernacular.vellum.feature`, which only applications working offline on a Vellum server install,
 ships these:
 
@@ -50,7 +57,7 @@ ships these:
 
 `com.humanfactor.emf.vernacular.emfstore.feature`, which only applications working offline on an EMFStore server install,
 ships these. EMFStore's client and its Cambium migrator aren't shipped: they install from the site of the EMFStore fork Bindery uses
-(`https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.13.2/`), which the repository references, under their
+(`https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.14.0/`), which the repository references, under their
 own licenses.
 
 | Bundles | Project | Provider | License |

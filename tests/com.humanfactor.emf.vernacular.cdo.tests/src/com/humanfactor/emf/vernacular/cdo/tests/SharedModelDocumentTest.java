@@ -76,7 +76,7 @@ class SharedModelDocumentTest {
 
 	@BeforeEach
 	void setUp() throws Exception {
-		server = new CdoTestServer("repo");
+		server = new CdoTestServer();
 		uri = server.uri("repo/Crew.team");
 		mine = CdoTestServer.client();
 		theirs = CdoTestServer.client();

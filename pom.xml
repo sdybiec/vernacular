@@ -83,6 +83,7 @@
     <module>bundles/com.humanfactor.emf.vernacular.app.ui</module>
     <module>bundles/com.humanfactor.emf.vernacular.transaction</module>
     <module>bundles/com.humanfactor.emf.vernacular.cdo.ui</module>
+    <module>bundles/com.humanfactor.emf.vernacular.cdo.server</module>
     <module>bundles/com.humanfactor.emf.vernacular.vellum</module>
     <module>bundles/com.humanfactor.emf.vernacular.emfstore</module>
     <module>bundles/com.humanfactor.emf.vernacular.diagram.ui</module>
@@ -99,6 +100,7 @@
     <module>features/com.humanfactor.emf.vernacular.diagram.feature</module>
     <module>features/com.humanfactor.emf.vernacular.cdo.feature</module>
     <module>features/com.humanfactor.emf.vernacular.cdo.offline.feature</module>
+    <module>features/com.humanfactor.emf.vernacular.cdo.server.feature</module>
     <module>features/com.humanfactor.emf.vernacular.vellum.feature</module>
     <module>features/com.humanfactor.emf.vernacular.emfstore.feature</module>
     <module>releng/com.humanfactor.emf.vernacular.repository</module>

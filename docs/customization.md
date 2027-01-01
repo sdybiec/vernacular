@@ -1275,7 +1275,7 @@ Cambium (SPI-05). Vernacular supports it as a third offline engine: `com.humanfa
 contributes its `OfflineEngine` binding, with Share and Checkout as for Vellum, and the optional
 `com.humanfactor.emf.vernacular.emfstore.feature` installs the engine, its migrator and the binding. EMFStore
 1.9.0's client isn't shipped; Vernacular's repository references EMFStore's own site for it. Bindery has since
-moved to EMFStore 2.13.2, from a [fork](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that maintains it
+moved to EMFStore 2.14.0, from a [fork](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that maintains it
 on Java 21, and Vernacular with it: the repository references the fork's site, and servers have to be the fork's
 too. The migrator is now the fork's as well, `org.eclipse.emf.emfstore.migration.cambium`. It keeps upgraders of its own, so
 `ModelEvolution.register` tells the offline bindings of the model's versions (`OfflineEngine.registerUpgrader`), and the EMFStore
@@ -3234,7 +3234,7 @@ The other steps take about as long as they did.
   instead: one ordinary list of a common supertype, as `Work` is to books and recordings, which also keeps one order.
 - **What a repository offers.** Bindery tells an application whether a repository keeps history and branches, and whether it can be worked on offline. Vernacular shows the commands disabled, with
   the reason, instead of leaving them out, and **File > Repository Information** lists what the server offers and which setting each missing thing needs.
-- **A development server.** `com.humanfactor.emf.vernacular.cdo.server` starts a CDO server with one command, or from a launch in the IDE: an H2 database in a folder, with history, branches,
+- **A development server** (built). `com.humanfactor.emf.vernacular.cdo.server` starts a CDO server with one command, or from a launch in the IDE: an H2 database in a folder, with history, branches,
   IDs made on the client, commits one at a time, Bindery's check for duplicate keys, and queries, so that everything Vernacular offers works. It listens on the developer's machine only and asks for no
   sign-in. It is for development and tests, not for production, for which the operators' guide gets the same settings as a `cdo-server.xml`. Vernacular's
   CDO tests use it too.

@@ -82,7 +82,7 @@ class SharedHistoryTest {
 
 	@BeforeEach
 	void setUp() {
-		server = new CdoTestServer("repo");
+		server = new CdoTestServer();
 		uri = server.uri("repo/Crew.team");
 		mine = CdoTestServer.client();
 		document = new ModelDocument(M.team, new ReflectiveItemProviderAdapterFactory(), DeletionRules.fromAnnotations());

@@ -14,28 +14,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.WeakHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 
-import org.eclipse.emf.cdo.server.CDOServerUtil;
-import org.eclipse.emf.cdo.server.IRepository;
-import org.eclipse.emf.cdo.server.mem.MEMStoreUtil;
-import org.eclipse.emf.cdo.server.net4j.CDONet4jServerUtil;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.SetCommand;
-import org.eclipse.net4j.Net4jUtil;
-import org.eclipse.net4j.jvm.JVMUtil;
-import org.eclipse.net4j.util.container.ContainerUtil;
-import org.eclipse.net4j.util.container.IManagedContainer;
-import org.eclipse.net4j.util.lifecycle.LifecycleUtil;
 import org.eclipse.swt.widgets.Display;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,6 +33,7 @@ import com.humanfactor.emf.vernacular.app.DocumentDomains;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.OfflineModels;
 import com.humanfactor.emf.vernacular.app.ui.OfflineActions;
+import com.humanfactor.emf.vernacular.cdo.server.DevelopmentServer;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.examples.library.Library;
 
@@ -63,35 +51,20 @@ import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 @ExtendWith(NamedControls.class)
 class LibrarianCdoOfflineTest {
 
-	private static final AtomicInteger SERVERS = new AtomicInteger();
-
 	private final ModelDocument document = Library.getDocument();
 
 	@TempDir
 	Path folder;
 
-	private final String name = "librarian" + SERVERS.incrementAndGet();
-	private final IManagedContainer server = ContainerUtil.createContainer();
-	/** The client containers prepared for in-process connections. */
-	private final Set<IManagedContainer> prepared = Collections.newSetFromMap(new WeakHashMap<>());
+	private DevelopmentServer server;
 	private DocumentDomains domains;
 	private Client mine;
 	private Client theirs;
 	private EDocument other;
 
 	@BeforeEach
-	void setUp() {
-		Net4jUtil.prepareContainer(server);
-		JVMUtil.prepareContainer(server);
-		CDONet4jServerUtil.prepareContainer(server);
-		LifecycleUtil.activate(server);
-		// Local copies need IDs made on the client, history and branches.
-		IRepository repository = CDOServerUtil.createRepository("repo", MEMStoreUtil.createMEMStore(),
-				Map.of(IRepository.Props.OVERRIDE_UUID, "repo", IRepository.Props.SUPPORTING_AUDITS, "true",
-						IRepository.Props.SUPPORTING_BRANCHES, "true", IRepository.Props.ID_GENERATION_LOCATION,
-						"CLIENT"));
-		CDOServerUtil.addRepository(server, repository);
-		JVMUtil.getAcceptor(server, name);
+	void setUp() throws Exception {
+		server = DevelopmentServer.startInMemory();
 		mine = engine(folder.resolve("sam"));
 		theirs = engine(folder.resolve("dana"));
 		document.setEngines(mine.engines);
@@ -114,7 +87,7 @@ class LibrarianCdoOfflineTest {
 		}
 		mine.engine.dispose();
 		theirs.engine.dispose();
-		LifecycleUtil.deactivate(server);
+		server.close();
 	}
 
 	/** A librarian's engines, with a CDO engine that keeps local copies in a folder of their own. */
@@ -123,14 +96,7 @@ class LibrarianCdoOfflineTest {
 
 	private Client engine(Path offline) {
 		EDocumentEngines engines = new EDocumentEngines();
-		CdoDocumentEngine engine = new CdoDocumentEngine(() -> engines, (container, host) -> {
-			synchronized (prepared) {
-				if (prepared.add(container)) {
-					JVMUtil.prepareContainer(container);
-				}
-			}
-			return JVMUtil.getConnector(container, host);
-		});
+		CdoDocumentEngine engine = new CdoDocumentEngine(() -> engines, CdoDocumentEngine.TCP);
 		engine.setOfflineFolder(offline.toFile());
 		engines.register(engine, "cdo");
 		return new Client(engine, engines);
@@ -168,7 +134,7 @@ class LibrarianCdoOfflineTest {
 
 	@Test
 	void checksOutChangesOfflineThenUpdatesAndSyncs() throws Exception {
-		URI uri = URI.createURI("cdo://" + name + "/repo/branch.library");
+		URI uri = server.getDocumentURI("branch.library");
 		// Dana starts the branch library online with two books.
 		EObject library = EcoreUtil.create(Library.LIBRARY);
 		books(library).add(book("Dune"));

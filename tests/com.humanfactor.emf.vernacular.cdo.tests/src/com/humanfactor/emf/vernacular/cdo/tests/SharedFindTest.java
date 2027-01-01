@@ -139,7 +139,7 @@ class SharedFindTest {
 	 * Ulysses (lent, its sequel Dune), and returns the document that shared it.
 	 */
 	private ModelDocument share(boolean queries) {
-		server = new CdoTestServer("repo", true, queries);
+		server = queries ? new CdoTestServer() : new CdoTestServer(true, false);
 		uri = server.uri("repo/City.shelf");
 		ModelDocument document = document();
 		EObject library = EcoreUtil.create(LIBRARY);

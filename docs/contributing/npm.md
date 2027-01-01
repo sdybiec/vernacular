@@ -28,6 +28,7 @@ To build it and check it, as CI does:
 npm ci --prefix ../bindery/releng/npm
 npm ci --prefix ../bindery/web
 npm ci --prefix ../bindery/web-vellum
+npm ci --prefix ../bindery/web-emfstore
 node ../bindery/releng/npm/stage.mjs
 ```
 

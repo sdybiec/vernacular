@@ -19,82 +19,50 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
-import org.eclipse.emf.cdo.net4j.CDONet4jUtil;
-import org.eclipse.emf.cdo.server.CDOServerUtil;
-import org.eclipse.emf.cdo.server.IRepository;
-import org.eclipse.emf.cdo.server.db.CDODBUtil;
-import org.eclipse.emf.cdo.server.net4j.CDONet4jServerUtil;
-import org.eclipse.emf.cdo.server.ocl.OCLQueryHandler;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
-import org.eclipse.net4j.Net4jUtil;
-import org.eclipse.net4j.db.DBUtil;
-import org.eclipse.net4j.db.h2.H2Adapter;
-import org.eclipse.net4j.tcp.TCPUtil;
-import org.eclipse.net4j.util.container.ContainerUtil;
-import org.eclipse.net4j.util.container.IManagedContainer;
-import org.eclipse.net4j.util.lifecycle.LifecycleUtil;
-import org.h2.jdbcx.JdbcDataSource;
 
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
 import com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine;
+import com.humanfactor.emf.vernacular.cdo.server.DevelopmentServer;
 
 /**
- * A CDO server as a team would have one: a repository with history and branches, in a database on disk, reached over
- * TCP. Its clients connect through a relay that can add a network's delay.
+ * The development server, with its database on disk, as a team's server would have one. Its clients connect through a relay that can add a network's delay.
  */
 final class LibraryServer implements AutoCloseable {
 
-	private final IManagedContainer container = ContainerUtil.createContainer();
+	private final DevelopmentServer server;
 	private final ServerSocket relay = new ServerSocket(0, 50, InetAddress.getLoopbackAddress());
 	private final List<CdoDocumentEngine> clients = new ArrayList<>();
 	private volatile long delayNanos;
 
 	LibraryServer(Path database) throws IOException {
-		Net4jUtil.prepareContainer(container);
-		TCPUtil.prepareContainer(container);
-		CDONet4jUtil.prepareContainer(container);
-		CDONet4jServerUtil.prepareContainer(container);
-		OCLQueryHandler.prepareContainer(container);
-		LifecycleUtil.activate(container);
-		JdbcDataSource source = new JdbcDataSource();
-		source.setURL("jdbc:h2:" + database.toAbsolutePath());
-		CDOServerUtil.addRepository(container, CDOServerUtil.createRepository("repo",
-				CDODBUtil.createStore(CDODBUtil.createHorizontalMappingStrategy(true, true), new H2Adapter(),
-						DBUtil.createConnectionProvider(source)),
-				new HashMap<>(Map.of(IRepository.Props.OVERRIDE_UUID, "repo", IRepository.Props.SUPPORTING_AUDITS, "true",
-						IRepository.Props.SUPPORTING_BRANCHES, "true"))));
-		int port;
-		try (ServerSocket free = new ServerSocket(0)) {
-			port = free.getLocalPort();
-		}
-		TCPUtil.getAcceptor(container, "127.0.0.1:" + port);
+		server = DevelopmentServer.start(database.getParent(), 0, database.getFileName().toString());
 		start(() -> {
 			while (true) {
 				Socket client = relay.accept();
-				Socket server = new Socket(InetAddress.getLoopbackAddress(), port);
+				Socket onward = new Socket(InetAddress.getLoopbackAddress(), server.getPort());
 				client.setTcpNoDelay(true);
-				server.setTcpNoDelay(true);
-				pass(client, server);
-				pass(server, client);
+				onward.setTcpNoDelay(true);
+				pass(client, onward);
+				pass(onward, client);
 			}
 		});
 	}
 
 	/** @return the address of the library on the server */
 	URI getLibrary() {
-		return URI.createURI("cdo://127.0.0.1:" + relay.getLocalPort() + "/repo/Large.athenaeum");
+		return URI.createURI("cdo://127.0.0.1:" + relay.getLocalPort() + "/" + server.getRepositoryURI().segment(0) + "/Large.athenaeum");
 	}
 
 	/** Sets how long a request and its answer spend on the way. */
@@ -123,7 +91,7 @@ final class LibraryServer implements AutoCloseable {
 	public void close() throws IOException {
 		clients.forEach(CdoDocumentEngine::dispose);
 		relay.close();
-		LifecycleUtil.deactivate(container);
+		server.close();
 	}
 
 	private record Chunk(long due, byte[] bytes) {

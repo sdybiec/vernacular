@@ -64,6 +64,7 @@ class ReportOutboxTest {
 	private volatile String answer = "{\"state\":\"received\"}";
 	private volatile String retryAfter;
 	private volatile Duration later = Duration.ZERO;
+	private volatile Duration thinking = Duration.ZERO;
 	private HttpServer server;
 	private ReportOutbox outbox;
 
@@ -86,6 +87,7 @@ class ReportOutboxTest {
 			String reference = exchange.getRequestURI().getPath().substring("/reports/".length());
 			asked.add(exchange.getRequestMethod());
 			byte[] sent = exchange.getRequestBody().readAllBytes();
+			Thread.sleep(thinking);
 			int with = status;
 			if (exchange.getRequestMethod().equals("PUT") && with < 300) {
 				taken.put(reference, new String(sent, StandardCharsets.UTF_8));
@@ -99,6 +101,8 @@ class ReportOutboxTest {
 			byte[] bytes = answer.getBytes(StandardCharsets.UTF_8);
 			exchange.sendResponseHeaders(with, bytes.length);
 			exchange.getResponseBody().write(bytes);
+		} catch (InterruptedException e) {
+			throw new IOException(e);
 		}
 	}
 
@@ -224,6 +228,14 @@ class ReportOutboxTest {
 		assertEquals(State.SENT, changes.get(0).state());
 		outbox.exchange();
 		assertEquals(List.of("PUT"), asked, "no question so soon");
+	}
+
+	@Test
+	void aReportThatIsGoingIsNotSentTwice() throws Exception {
+		thinking = Duration.ofMillis(300);
+		String reference = send(); // tries again while the server still has the first
+		assertEquals(State.SENT, state(reference));
+		assertEquals(List.of("PUT"), asked);
 	}
 
 	@Test

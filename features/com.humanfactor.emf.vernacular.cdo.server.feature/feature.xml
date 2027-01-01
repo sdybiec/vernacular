@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- For developers: a CDO server to develop and test an application with, started with one command
+     (docs/developers/application/shared-models.md). It goes into the Eclipse IDE, or any Eclipse, and brings CDO's server,
+     its DB store and H2 from the Eclipse release the repository references. Applications don't need it. -->
+<feature
+      id="com.humanfactor.emf.vernacular.cdo.server.feature"
+      label="Vernacular CDO Development Server"
+      version="0.1.0.qualifier"
+      provider-name="Vernacular">
+   <description>
+      A CDO server for developing and testing applications with shared models. Not for production.
+   </description>
+   <copyright>
+      Bindery: Copyright (c) 2026 Bindery contributors.
+   </copyright>
+   <license url="https://www.eclipse.org/legal/epl-2.0/">
+      This program and the accompanying materials are made available under the terms of the
+      Eclipse Public License 2.0, which is available at https://www.eclipse.org/legal/epl-2.0/.
+      SPDX-License-Identifier: EPL-2.0
+   </license>
+   <plugin
+         id="com.humanfactor.emf.vernacular.cdo.server"
+         version="0.0.0"/>
+   <plugin
+         id="com.humanfactor.emf.bindery.engine.cdo.server"
+         version="0.0.0"/>
+   <plugin
+         id="com.humanfactor.emf.bindery.keys"
+         version="0.0.0"/>
+</feature>

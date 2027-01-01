@@ -92,6 +92,8 @@ public final class ReportOutbox implements AutoCloseable {
 	private volatile BooleanSupplier paused = () -> false;
 	private volatile Consumer<Entry> listener = entry -> {
 	};
+	/** Held while reports go, so that none goes twice. */
+	private final Object exchanging = new Object();
 	private Instant nextTry = Instant.MIN;
 	private Instant nextQuestion = Instant.MIN;
 
@@ -204,26 +206,31 @@ public final class ReportOutbox implements AutoCloseable {
 		}
 	}
 
-	/** Sends what waits, and asks about what was sent, if it is time to. Waits for the answers. */
+	/**
+	 * Sends what waits, and asks about what was sent, if it is time to. Waits for the answers, and first
+	 * for another thread that does this.
+	 */
 	public void exchange() {
-		if (paused.getAsBoolean()) {
-			return;
-		}
-		Instant now = clock.instant();
-		if (!now.isBefore(nextTry())) {
-			for (Entry entry : getEntries().reversed()) {
-				if (entry.state() == State.WAITING && now.isBefore(entry.since().plus(TRIED)) && !tryOne(entry)) {
-					break;
+		synchronized (exchanging) {
+			if (paused.getAsBoolean()) {
+				return;
+			}
+			Instant now = clock.instant();
+			if (!now.isBefore(nextTry())) {
+				for (Entry entry : getEntries().reversed()) {
+					if (entry.state() == State.WAITING && now.isBefore(entry.since().plus(TRIED)) && !tryOne(entry)) {
+						break;
+					}
 				}
 			}
-		}
-		if (!now.isBefore(nextQuestion)) {
-			nextQuestion = now.plus(BETWEEN_QUESTIONS);
-			for (Entry entry : getEntries()) {
-				if (entry.state() == State.SENT && !now.isBefore(entry.since().plus(BETWEEN_QUESTIONS))
-						&& now.isBefore(entry.since().plus(ASKED)) && !askAbout(entry)) {
-					nextQuestion = now.plus(BETWEEN_TRIES);
-					break;
+			if (!now.isBefore(nextQuestion)) {
+				nextQuestion = now.plus(BETWEEN_QUESTIONS);
+				for (Entry entry : getEntries()) {
+					if (entry.state() == State.SENT && !now.isBefore(entry.since().plus(BETWEEN_QUESTIONS))
+							&& now.isBefore(entry.since().plus(ASKED)) && !askAbout(entry)) {
+						nextQuestion = now.plus(BETWEEN_TRIES);
+						break;
+					}
 				}
 			}
 		}
