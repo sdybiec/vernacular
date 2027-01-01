@@ -78,7 +78,7 @@ with a separate runtime on each.*
 | 08 Implement model behavior | [Behavior](../developers/presentation/behavior.md) |
 | 09 Shape safe, meaningful interactions | [Changing and deleting](../developers/presentation/editing.md), [New objects](../developers/presentation/new-objects.md), [Context menus](../developers/presentation/actions.md) |
 | 10 Documents, versions and transactions | [Documents](../developers/application/documents.md), [Model versions](../developers/application/model-versions.md), [Transactions](../developers/application/transactions.md) |
-| 11 Storage and online collaboration | [Shared models](../developers/application/shared-models.md), [CDO servers](../operators/cdo.md) |
+| 11 Storage and online collaboration | [Two librarians, one library](together.md), [Shared models](../developers/application/shared-models.md), [CDO servers](../operators/cdo.md) |
 | 12 Work offline and synchronize | [Working offline](../developers/application/offline.md), [Vellum servers](../operators/vellum.md) |
 | 13 Extend workbench views and diagrams | [Navigator and views](../developers/application/navigator.md), [Tables](../developers/presentation/tables.md), [Diagrams](../developers/presentation/diagrams.md) |
 | 14 Generate your own application | [Generating](../developers/application/generating.md), [Get started](../developers/get-started.md) |

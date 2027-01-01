@@ -206,10 +206,10 @@ public final class OfflineActions {
 			return layer;
 		});
 		actions.addOpenAction(openAction);
-		actions.addSaveAction(commitAction);
+		actions.addCommitAction(commitAction);
 		actions.addSaveAction(updateAction);
 		actions.addSaveAction(syncAction);
-		actions.addSaveAction(resolveAction);
+		actions.addResolveConflictsAction(resolveAction);
 		if (offlineEngines().stream().map(EDocumentEngine::getAdministration)
 				.anyMatch(administration -> administration != null && administration.hasAccess())) {
 			actions.addSaveAction(accessAction);

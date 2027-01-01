@@ -42,6 +42,7 @@ import com.humanfactor.emf.vernacular.app.ui.shared.DuplicateKeys;
 import com.humanfactor.emf.vernacular.app.ui.shared.SharedStateAdapterFactory;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.OfflineModels;
 import com.humanfactor.emf.vernacular.app.QuerySearch;
 import com.humanfactor.emf.vernacular.app.ServerFeature;
 import com.humanfactor.emf.vernacular.app.ui.DocumentActions;
@@ -116,6 +117,8 @@ public final class SharedModels {
 	private final List<SharedStateAdapterFactory> layers = new CopyOnWriteArrayList<>();
 
 	private final IAction openSharedAction = action(Messages.SharedModels_openShared, this::openShared);
+	private final IAction addRepositoryAction = action(Messages.SharedModels_addRepository, this::askRepository);
+	private final IAction saveOnServerAction = action(Messages.SharedModels_saveOnServer, this::saveOnServer);
 	private final IAction commitAction = action(Messages.SharedModels_commit, this::commit);
 	private final IAction rollbackAction = action(Messages.SharedModels_rollback, this::rollback);
 	private final IAction resolveAction = action(Messages.SharedModels_resolveConflicts, this::resolveConflicts);
@@ -207,6 +210,8 @@ public final class SharedModels {
 		this.actions = Objects.requireNonNull(actions, "actions");
 		this.display = Objects.requireNonNull(display, "display");
 		openSharedAction.setId("com.humanfactor.emf.vernacular.cdo.ui.openShared");
+		addRepositoryAction.setId("com.humanfactor.emf.vernacular.cdo.ui.addRepository");
+		saveOnServerAction.setId("com.humanfactor.emf.vernacular.cdo.ui.saveOnServer");
 		commitAction.setId("com.humanfactor.emf.vernacular.cdo.ui.commit");
 		rollbackAction.setId("com.humanfactor.emf.vernacular.cdo.ui.rollback");
 		resolveAction.setId("com.humanfactor.emf.vernacular.cdo.ui.resolveConflicts");
@@ -220,11 +225,13 @@ public final class SharedModels {
 		});
 		actions.addSaveFailureHandler(saveFailureHandler);
 		actions.addOpenAction(openSharedAction);
-		actions.addSaveAction(commitAction);
-		actions.addSaveAction(rollbackAction);
-		actions.addSaveAction(resolveAction);
+		actions.addOpenAction(addRepositoryAction);
+		actions.addCommitAction(commitAction);
+		actions.addRollbackAction(rollbackAction);
+		actions.addResolveConflictsAction(resolveAction);
 		historyAction = actions.addHistoryAction();
 		actions.addBranchActions().update();
+		actions.addMenuAction(saveOnServerAction);
 		actions.addMenuAction(repositoryAction);
 		actions.update();
 		com.humanfactor.emf.vernacular.edit.Interaction interaction = document.getInteraction();
@@ -236,6 +243,8 @@ public final class SharedModels {
 		}
 		document.addListener(listener);
 		installed.put(document, this);
+		// Open from Server... lists them too.
+		offerRepositories();
 		follow();
 		update();
 	}
@@ -287,6 +296,16 @@ public final class SharedModels {
 	/** File &gt; Open Shared...: opens a model from a server. */
 	public IAction getOpenSharedAction() {
 		return openSharedAction;
+	}
+
+	/** File &gt; Add Repository...: asks for a repository's address, and offers it from then on. */
+	public IAction getAddRepositoryAction() {
+		return addRepositoryAction;
+	}
+
+	/** File &gt; Save on Server...: puts the open model in a repository, and goes on with it there. */
+	public IAction getSaveOnServerAction() {
+		return saveOnServerAction;
 	}
 
 	/** Commit: sends the changes to the server, as Save does. */
@@ -343,7 +362,10 @@ public final class SharedModels {
 		commitAction.setEnabled(writable && document.isDirty());
 		rollbackAction.setEnabled(writable && document.isDirty());
 		resolveAction.setEnabled(writable && (document.hasConflicts() || !document.getKeyConflicts().isEmpty()));
-		openSharedAction.setEnabled(!sharedEngines().isEmpty());
+		boolean engine = !sharedEngines().isEmpty();
+		openSharedAction.setEnabled(engine);
+		addRepositoryAction.setEnabled(engine);
+		saveOnServerAction.setEnabled(engine && document.isOpen() && !OfflineModels.isOffline(document));
 		DocumentActions.enable(repositoryAction, document.isOpen() && document.getEDocument() instanceof CdoDocument ? null
 				: Messages.SharedModels_noRepository);
 	}
@@ -488,13 +510,79 @@ public final class SharedModels {
 
 	private void openShared() {
 		List<EDocumentEngine> engines = sharedEngines();
-		if (engines.isEmpty()) {
+		if (engines.isEmpty() || !hasRepository()) {
 			return;
 		}
 		URI uri = actions.getInteraction().chooseShared(actions.getShellProvider().getShell(), engines);
 		if (uri != null) {
 			actions.open(uri);
 		}
+	}
+
+	private void saveOnServer() {
+		List<EDocumentEngine> engines = sharedEngines();
+		if (engines.isEmpty() || !document.isOpen() || !hasRepository()) {
+			return;
+		}
+		URI uri = actions.getInteraction().chooseToShare(actions.getShellProvider().getShell(), document.getEDocument(),
+				engines);
+		if (uri != null) {
+			actions.saveAs(uri);
+		}
+	}
+
+	/** Whether there is a repository to choose from, after asking for one if there was none. */
+	private boolean hasRepository() {
+		offerRepositories();
+		for (EDocumentEngine engine : sharedEngines()) {
+			try {
+				if (!engine.getNamespace().getRoots().isEmpty()) {
+					return true;
+				}
+			} catch (EDocumentException e) {
+				// As if there were none.
+			}
+		}
+		return askRepository();
+	}
+
+	/** Has Bindery's engine offer the repositories the user or the product named. */
+	private void offerRepositories() {
+		for (EDocumentEngine engine : sharedEngines()) {
+			Repositories.get().forEach(((CdoDocumentEngine) engine)::addRepository);
+		}
+	}
+
+	/** Asks for a repository's address, and keeps it if a server answers there. */
+	private boolean askRepository() {
+		List<EDocumentEngine> engines = sharedEngines();
+		if (engines.isEmpty()) {
+			return false;
+		}
+		Shell shell = actions.getShellProvider().getShell();
+		String address = actions.getInteraction().askAddress(shell, Messages.SharedModels_addRepositoryTitle,
+				Messages.SharedModels_repositoryAddress, "cdo://",
+				text -> Repositories.parse(text) == null ? Messages.SharedModels_notAnAddress : null);
+		URI repository = address == null ? null : Repositories.parse(address);
+		if (repository == null) {
+			return false;
+		}
+		CdoDocumentEngine engine = (CdoDocumentEngine) engines.get(0);
+		EDocumentException[] failure = { null };
+		BusyIndicator.showWhile(Display.getCurrent(), () -> {
+			try {
+				engine.getRepository(repository, document.getOptions(), null);
+			} catch (EDocumentException e) {
+				failure[0] = e;
+			}
+		});
+		if (failure[0] != null) {
+			actions.getInteraction().showError(shell, Messages.SharedModels_addRepositoryFailed, failure[0].getDiagnostic());
+			return false;
+		}
+		Repositories.add(repository);
+		engine.addRepository(repository);
+		return true;
 	}
 
 	private void commit() {

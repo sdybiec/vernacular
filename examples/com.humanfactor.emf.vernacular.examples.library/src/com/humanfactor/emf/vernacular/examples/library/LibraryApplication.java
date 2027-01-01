@@ -14,11 +14,13 @@ import java.util.List;
 import com.humanfactor.emf.vernacular.app.ui.ModelApplication;
 import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
 import com.humanfactor.emf.vernacular.app.ui.OfflineActions;
+import com.humanfactor.emf.vernacular.cdo.ui.SharedModels;
 
 /**
- * Librarian: an application for one library, in a file or checked out from a
- * Vellum, CDO or EMFStore server to work on offline (File &gt; Open from Server..., then
- * Commit, Update and Sync).
+ * Librarian: an application for one library, in a file; on a CDO server,
+ * edited with other librarians at once (File &gt; Save on Server... and Open
+ * Shared...); or checked out from a Vellum, CDO or EMFStore server to work on
+ * offline (File &gt; Open from Server..., then Commit, Update and Sync).
  */
 public class LibraryApplication extends ModelApplication {
 
@@ -33,6 +35,7 @@ public class LibraryApplication extends ModelApplication {
 		ModelWorkbenchAdvisor advisor = new ModelWorkbenchAdvisor(Library.getDocument(), NAME,
 				LibraryPerspective.ID, List.of(Library.EXTENSION));
 		OfflineActions.install(advisor);
+		SharedModels.install(advisor);
 		return advisor;
 	}
 }

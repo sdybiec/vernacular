@@ -9,10 +9,12 @@
  */
 package com.humanfactor.emf.vernacular.examples.library;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.ui.IPageLayout;
 import com.humanfactor.emf.vernacular.app.ui.FormView;
+import com.humanfactor.emf.vernacular.app.ui.HistoryView;
 import com.humanfactor.emf.vernacular.app.ui.ModelPerspective;
 import com.humanfactor.emf.vernacular.validation.ui.ProblemsView;
 
@@ -28,5 +30,13 @@ public class LibraryPerspective extends ModelPerspective {
 	@Override
 	protected List<String> getBottomViewIds() {
 		return List.of(ProblemsView.ID, IPageLayout.ID_PROP_SHEET, FormView.ID);
+	}
+
+	/** The History view too, for a library on a server. */
+	@Override
+	protected List<String> getShowViewIds() {
+		List<String> ids = new ArrayList<>(super.getShowViewIds());
+		ids.add(HistoryView.ID);
+		return ids;
 	}
 }

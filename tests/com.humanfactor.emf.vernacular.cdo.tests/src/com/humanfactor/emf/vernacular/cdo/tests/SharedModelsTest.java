@@ -24,6 +24,7 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.TreeItem;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,6 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -67,12 +70,18 @@ import org.eclipse.swt.widgets.TreeColumn;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.eclipse.core.runtime.preferences.IEclipsePreferences;
+import org.eclipse.core.runtime.preferences.InstanceScope;
+import org.eclipse.jface.action.IAction;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.DocumentActions;
 import com.humanfactor.emf.vernacular.app.ui.Interaction;
+import com.humanfactor.emf.vernacular.app.ui.OfflineActions;
+import com.humanfactor.emf.vernacular.transaction.TransactionalDomains;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices.Outcome;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictDialog;
@@ -92,6 +101,7 @@ import com.humanfactor.emf.bindery.core.EDocumentEngine;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
 import com.humanfactor.emf.bindery.core.EDocumentLocks;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
+import com.humanfactor.emf.bindery.engine.xmi.XmiDocumentEngine;
 
 /** The overlays, Commit, Rollback and Open Shared... of {@link SharedModels}. */
 @ExtendWith(NamedControls.class)
@@ -121,6 +131,9 @@ class SharedModelsTest {
 	/** What the questions are answered with, and what they were asked. */
 	private boolean rollBack;
 	private URI chosen;
+	private URI chosenToShare;
+	private String address;
+	private boolean askedAddress;
 	private final List<String> asked = new CopyOnWriteArrayList<>();
 	private final List<EDocumentEngine> offered = new CopyOnWriteArrayList<>();
 
@@ -211,6 +224,23 @@ class SharedModelsTest {
 		}
 
 		@Override
+		public URI chooseToShare(Shell shell, EDocument open, List<EDocumentEngine> engines) {
+			offered.addAll(engines);
+			return chosenToShare;
+		}
+
+		@Override
+		public String askAddress(Shell shell, String title, String message, String initial,
+				UnaryOperator<String> problem) {
+			askedAddress = true;
+			if (address != null && problem.apply(address) != null) {
+				asked.add(problem.apply(address));
+				return null;
+			}
+			return address;
+		}
+
+		@Override
 		public boolean confirmRollback(Shell shell, String question) {
 			asked.add(question);
 			return rollBack;
@@ -277,13 +307,152 @@ class SharedModelsTest {
 		actions.fillFileMenu(menu);
 
 		List<String> ids = ids(menu);
-		assertEquals(ids.indexOf("com.humanfactor.emf.vernacular.app.ui.open") + 1, ids.indexOf("com.humanfactor.emf.vernacular.cdo.ui.openShared"));
+		int open = ids.indexOf("com.humanfactor.emf.vernacular.app.ui.open");
+		assertEquals(List.of("com.humanfactor.emf.vernacular.cdo.ui.openShared", "com.humanfactor.emf.vernacular.cdo.ui.addRepository"),
+				ids.subList(open + 1, open + 3));
+		assertTrue(ids.contains("com.humanfactor.emf.vernacular.cdo.ui.saveOnServer"));
 		int saveAs = ids.indexOf("org.eclipse.ui.file.saveAs");
 		assertEquals(List.of("com.humanfactor.emf.vernacular.cdo.ui.commit", "com.humanfactor.emf.vernacular.cdo.ui.rollback",
 				"com.humanfactor.emf.vernacular.cdo.ui.resolveConflicts", "com.humanfactor.emf.vernacular.app.ui.showHistory"),
 				ids.subList(saveAs + 1, saveAs + 5));
 		assertEquals(List.of(shared.getCommitAction(), shared.getRollbackAction(), shared.getResolveConflictsAction(),
 				shared.getHistoryAction()), actions.getSaveActions());
+	}
+
+	@Test
+	void withOfflineWorkTooEachActionIsShownOnceAndRunsForTheOpenModel() {
+		shared.dispose();
+		actions.dispose();
+		actions = new DocumentActions(document, () -> null, List.of("team"), null).setInteraction(new Answers());
+		OfflineActions offline = OfflineActions.install(document, actions, displayQueue::add);
+		shared = SharedModels.install(document, actions, displayQueue::add);
+		try {
+			assertEquals(List.of("Commit", "Rollback", "Update", "Sync", "Resolve Conflicts...", "History"),
+					actions.getSaveActions().stream().map(a -> a.getText().replace("&", "")).toList());
+			IAction commit = actions.getSaveActions().get(0);
+			assertFalse(commit.isEnabled());
+			set(shareAnn(), M.personLast, "Kay");
+			assertTrue(commit.isEnabled());
+			assertFalse(offline.getCommitAction().isEnabled());
+
+			commit.run();
+
+			assertFalse(document.isDirty());
+			assertFalse(commit.isEnabled());
+		} finally {
+			offline.dispose();
+		}
+	}
+
+	private static void forgetRepositories() throws Exception {
+		IEclipsePreferences preferences = InstanceScope.INSTANCE.getNode("com.humanfactor.emf.vernacular.cdo.ui");
+		preferences.remove("repositories");
+		preferences.flush();
+	}
+
+	/** A file with Ann in it, open in the document. */
+	private URI fileWithAnn(Path folder) {
+		mine.register(new XmiDocumentEngine(() -> mine), "file");
+		URI file = URI.createFileURI(folder.resolve("Crew.team").toString());
+		EObject team = M.newTeam("Crew");
+		M.members(team).add(M.newPerson("Ann", "Lee", 30));
+		ok(document.createNew(file, team));
+		return file;
+	}
+
+	private static void ok(Diagnostic result) {
+		assertTrue(result.getSeverity() < Diagnostic.ERROR, result.getMessage());
+	}
+
+	@Test
+	void aFileIsPutInARepositoryTheUserNamesAndBackInAFile(@TempDir Path folder) throws Exception {
+		forgetRepositories();
+		try {
+			assertFalse(shared.getSaveOnServerAction().isEnabled(), "nothing is open");
+			URI file = fileWithAnn(folder);
+			set(M.members(document.getRoot()).get(0), M.personLast, "Kay");
+
+			address = server.uri("repo").toString();
+			chosenToShare = server.uri("repo/Crew");
+			shared.getSaveOnServerAction().run();
+
+			assertEquals(List.of(), asked);
+			assertTrue(askedAddress, "no repository was known");
+			assertEquals(uri, document.getURI(), "with the model's extension");
+			assertTrue(document.isShared());
+			assertFalse(document.isDirty());
+			assertEquals("Kay", M.members(document.getRoot()).get(0).eGet(M.personLast), "with the unsaved change");
+			assertFalse(Files.readString(Path.of(file.toFileString())).contains("Kay"), "the file is as last saved");
+			assertFalse(document.getEditingDomain().getCommandStack().canUndo());
+			set(M.members(document.getRoot()).get(0), M.personFirst, "Anna");
+			assertTrue(shared.getCommitAction().isEnabled());
+			shared.getCommitAction().run();
+			other = theirs.open(uri, Map.of(), null);
+			assertEquals("Anna", M.members(other.getRoot()).get(0).eGet(M.personFirst), "another user has it");
+
+			URI copy = URI.createFileURI(folder.resolve("Copy.team").toString());
+			assertTrue(actions.saveAs(copy));
+			assertEquals(copy, document.getURI());
+			assertFalse(document.isShared());
+			assertFalse(shared.getCommitAction().isEnabled());
+			set(M.members(document.getRoot()).get(0), M.personFirst, "Mine");
+			ok(document.save());
+			assertEquals(List.of(), asked);
+		} finally {
+			forgetRepositories();
+		}
+	}
+
+	@Test
+	void aRepositoryIsKeptOnceAServerAnswersThere() throws Exception {
+		forgetRepositories();
+		try {
+			address = "localhost";
+			shared.getAddRepositoryAction().run();
+			assertEquals(List.of("Enter a server and a repository, such as cdo://localhost:2036/repo."), asked);
+
+			asked.clear();
+			address = "cdo://localhost:1/repo";
+			shared.getAddRepositoryAction().run();
+			assertEquals(1, asked.size());
+			assertTrue(asked.get(0).startsWith("error Add Repository Failed: "), asked.get(0));
+			EDocumentEngine engine = mine.findEngine("cdo").orElseThrow();
+			assertEquals(List.of(), engine.getNamespace().getRoots());
+
+			asked.clear();
+			// An address inside the repository names it too.
+			address = uri.toString();
+			shared.getAddRepositoryAction().run();
+			assertEquals(List.of(), asked);
+			assertEquals(List.of(server.uri("repo")), engine.getNamespace().getRoots());
+
+			// The next start of the application offers it without asking.
+			EDocumentEngines next = CdoTestServer.client();
+			try {
+				shared.dispose();
+				document.setEngines(next);
+				shared = SharedModels.install(document, actions, displayQueue::add);
+				askedAddress = false;
+				shared.getOpenSharedAction().run();
+				assertFalse(askedAddress);
+				assertEquals(List.of(server.uri("repo")), next.findEngine("cdo").orElseThrow().getNamespace().getRoots());
+			} finally {
+				document.setEngines(mine);
+				CdoTestServer.dispose(next);
+			}
+		} finally {
+			forgetRepositories();
+		}
+	}
+
+	@Test
+	void transactionalDomainsCantMoveAModelToAServer(@TempDir Path folder) {
+		document.setDomains(new TransactionalDomains());
+		URI file = fileWithAnn(folder);
+		Diagnostic refused = document.saveAs(uri);
+		assertEquals(Diagnostic.ERROR, refused.getSeverity());
+		assertEquals(file, document.getURI());
+		assertThrows(Exception.class, () -> theirs.open(uri, Map.of(), null), "nothing was stored");
 	}
 
 	@Test

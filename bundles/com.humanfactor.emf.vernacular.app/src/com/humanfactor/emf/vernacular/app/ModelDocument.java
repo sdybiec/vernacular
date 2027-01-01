@@ -66,7 +66,9 @@ import com.humanfactor.emf.bindery.core.EDocumentCommandStack;
 import com.humanfactor.emf.bindery.core.EDocumentCommit;
 import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.emf.bindery.core.EDocumentEditingDomainFactory;
+import com.humanfactor.emf.bindery.core.EDocumentEngine;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentEnginesListener;
 import com.humanfactor.emf.bindery.core.EDocumentError;
 import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.core.EDocumentHistory;
@@ -1192,6 +1194,11 @@ public class ModelDocument {
 	/**
 	 * Saves the model at another URI, where it is then stored, once its save
 	 * participants agree. If saving fails, it stays where it was.
+	 * <p>
+	 * The URI can be another engine's, as when a file is put on a server or a
+	 * server's model in a file. This document then shows the copy stored there,
+	 * with an undo history of its own, and what was stored before stays as it
+	 * was last saved.
 	 */
 	public Diagnostic saveAs(URI uri) {
 		if (!isOpen()) {
@@ -1203,6 +1210,16 @@ public class ModelDocument {
 		}
 		EObject shown = getRoot();
 		try {
+			EDocumentEngine engine = getEngines().getEngine(uri);
+			if (engine != edocument.getEngine()) {
+				if (!domains.supportsSharedModels() && !uri.isFile() && !uri.isPlatform()) {
+					// Before anything is stored there.
+					return error(NLS.bind(Messages.ModelDocument_wrongDomains, engine.getDisplayName(uri)));
+				}
+				saveOn(uri);
+				fire(listener -> listener.saved(this));
+				return before != null ? before : Diagnostic.OK_INSTANCE;
+			}
 			bindery(domain, () -> {
 				edocument.saveAs(uri, actionOptions(), null);
 				return null;
@@ -1214,6 +1231,27 @@ public class ModelDocument {
 		fire(listener -> listener.saved(this));
 		fireDirtyIfChanged();
 		return before != null ? before : Diagnostic.OK_INSTANCE;
+	}
+
+	/** Stores a copy of the open model with another engine, and shows the copy in its place. */
+	private void saveOn(URI uri) throws EDocumentException {
+		EDocumentEngines all = getEngines();
+		EDocument source = edocument;
+		// Once the copy is stored, but before Bindery closes the original, whose objects can't be read then.
+		EDocumentEnginesListener swap = new EDocumentEnginesListener() {
+			@Override
+			public void created(EDocument copy) {
+				if (edocument == source) {
+					replace(copy);
+				}
+			}
+		};
+		all.addListener(swap);
+		try {
+			bindery(domain, () -> all.saveOn(source, uri, actionOptions(), null));
+		} finally {
+			all.removeListener(swap);
+		}
 	}
 
 	/** Closes the model, discarding unsaved changes; undo history is cleared. */
@@ -1372,11 +1410,40 @@ public class ModelDocument {
 			}
 			return failure(e);
 		}
-		rootReplaced(shown);
+		if (shown != null && shown == getRoot()) {
+			contentsReplaced(shown);
+		} else {
+			rootReplaced(shown);
+		}
 		updateConflicts();
 		fire(listener -> listener.branchChanged(this, branch));
 		fireDirtyIfChanged();
 		return saved;
+	}
+
+	/**
+	 * After the model's objects took on other values, and may contain others,
+	 * without saying so, as CDO's do on another branch: what follows the model
+	 * by its changes starts afresh, and is ready when listeners look again.
+	 */
+	private void contentsReplaced(EObject root) {
+		if (adapterFactory instanceof com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory presentation) {
+			presentation.forget(root);
+		}
+		if (derivedFeatureNotifier != null) {
+			derivedFeatureNotifier.detach();
+			derivedFeatureNotifier = followedDerivedFeatures().attach(domain.getResourceSet());
+		}
+		if (validation != null) {
+			ValidationTracker tracker = validation.getTracker();
+			tracker.untrack(validation.getScope());
+			tracker.track(validation.getScope());
+		}
+	}
+
+	/** The derived features that change notifications follow: those declared, and those the behavior computes. */
+	private DerivedFeatures followedDerivedFeatures() {
+		return behavior == null ? derivedFeatures : derivedFeatures.including(behavior);
 	}
 
 	/**
@@ -1644,7 +1711,7 @@ public class ModelDocument {
 		domain = next == null ? newDomain(domains.createCommandStack(EDocumentStackOperation.NONE), null, resource -> false)
 				: next.getEditingDomain();
 		batches = next == null ? null : ChangeBatches.install(domain.getResourceSet());
-		DerivedFeatures watched = behavior == null ? derivedFeatures : derivedFeatures.including(behavior);
+		DerivedFeatures watched = followedDerivedFeatures();
 		if (next != null && ModelPackages.of(rootClass.getEPackage()).stream().anyMatch(watched::declaresAny)) {
 			derivedFeatureNotifier = watched.attach(domain.getResourceSet());
 		}

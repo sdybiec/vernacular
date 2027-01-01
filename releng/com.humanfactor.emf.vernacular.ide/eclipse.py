@@ -25,7 +25,8 @@ It generates, and checks are up to date:
   on GitHub Pages, since Maven takes Bindery from a local build the IDE can't see;
 - a launch configuration in each test bundle, running its tests as JUnit plug-in tests as Tycho does, and,
   where the Maven build runs a bundle's tests again in transactional domains, a second one doing the same;
-- Librarian.launch and Athenaeum.launch in the examples, running each as an Eclipse application;
+- Librarian.launch and Athenaeum.launch in the examples, running each as an Eclipse application, and
+  Librarian 2.launch, a second Librarian with a workspace of its own, to edit one library from both;
 - CDO Development Server.launch in the server's bundle.
 
 It also checks that Vernacular.setup's target platform task names vernacular-ide.target's target.
@@ -44,6 +45,8 @@ APPLICATIONS = {
     "com.humanfactor.emf.vernacular.examples.library": "Librarian",
     "com.humanfactor.emf.vernacular.examples.athenaeum": "Athenaeum",
 }
+# A second one to run beside the first, for models shared on a server.
+SECOND = {"com.humanfactor.emf.vernacular.examples.library": "Librarian 2"}
 CDO_SERVER = "com.humanfactor.emf.vernacular.cdo.server"
 TRANSACTION = "com.humanfactor.emf.vernacular.transaction"
 
@@ -307,13 +310,14 @@ def test_settings(module: Path) -> dict[str, str]:
     return settings
 
 
-def application_launch(bundle: str) -> str:
-    attributes = common_attributes(APPLICATIONS[bundle], "runtime", True) + bundles_attributes(False) + [
+def application_launch(bundle: str, name: str) -> str:
+    attributes = common_attributes(name, "runtime", True) + bundles_attributes(False) + [
         attribute("string", "product", f"{bundle}.product"),
         attribute("boolean", "clearws", False),
         attribute("string", "org.eclipse.jdt.launching.VM_ARGUMENTS", ""),
     ]
-    return launch_xml("org.eclipse.pde.ui.RuntimeWorkbench", attributes, [favorites()])
+    return launch_xml("org.eclipse.pde.ui.RuntimeWorkbench", attributes,
+                      [favorites()] if name == APPLICATIONS[bundle] else [])
 
 
 def server_launch() -> str:
@@ -339,7 +343,9 @@ def generated(root: Path) -> dict[Path, str]:
         if module.name == CDO_SERVER:
             files[module / "CDO Development Server.launch"] = server_launch()
         if module.name in APPLICATIONS:
-            files[module / f"{APPLICATIONS[module.name]}.launch"] = application_launch(module.name)
+            files[module / f"{APPLICATIONS[module.name]}.launch"] = application_launch(module.name, APPLICATIONS[module.name])
+        if module.name in SECOND:
+            files[module / f"{SECOND[module.name]}.launch"] = application_launch(module.name, SECOND[module.name])
     return files
 
 

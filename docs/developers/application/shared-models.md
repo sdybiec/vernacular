@@ -59,7 +59,8 @@ It says where it runs, and goes on until Ctrl+C:
 The CDO server is running at cdo://localhost:2036/repo
 ```
 
-Open and save models under that address, such as `cdo://localhost:2036/repo/branch.library`. The repository has
+Enter it once in the application, with **File > Add Repository...**, then **Save on Server...** puts a model there and **Open
+Shared...** opens it. The repository has
 history, branches, IDs made on the client, queries and the check for duplicate keys, so everything on this page and
 [offline work](offline.md) can be tried.
 
@@ -87,6 +88,7 @@ It is for development only: just this computer can reach it, and it asks for no 
 ## In a workbench application
 
 An application [generated with `cdo`](generating.md#models-on-a-cdo-server) has all of this already.
+[Two librarians, one library](../../guide/together.md) shows it from the users' side.
 
 `com.humanfactor.emf.vernacular.cdo.ui`, in the same feature as Bindery's engine, shows them in a workbench application. Install it
 when the application creates its advisor:
@@ -108,6 +110,14 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   Save; Rollback asks first, through `Interaction.confirmRollback`.
 - **File > Open Shared...** follows Open... and asks with Bindery's location dialog
   (`Interaction.chooseShared`).
+- **File > Add Repository...** asks for a repository's address (`Interaction.askAddress`), and keeps it in the workspace's
+  preferences if a server answers there. The location dialogs offer it from then on, those of [offline work](offline.md) too. Open
+  Shared... and Save on Server... ask for one by themselves while there is none. A product can offer repositories from the
+  start, in its `plugin_customization.ini`, with spaces between them:
+  `com.humanfactor.emf.vernacular.cdo.ui/repositories=cdo://models.example.com/library`.
+- **File > Save on Server...** stores the open model in a repository (`Interaction.chooseToShare`) and goes on with it there, with an
+  undo history of its own; the file stays as it was last saved. **Save As...** does the reverse, from a server to a file. In
+  code, both are `ModelDocument.saveAs` with the other engine's URI.
 - **Lock and Unlock** are object actions on the shared model's objects, in context menus and as
   Eclipse commands like any other. Lock takes write locks on the selected objects, not their
   contents; Commit and Rollback release them, and Unlock does earlier. An object another user
@@ -144,6 +154,9 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   (`Interaction.commitComment(true)`), Commit asks for a comment with
   `Interaction.askCommitComment`; cancelling leaves the changes uncommitted. The History view
   shows it.
+- **Beside offline work.** An application can install both `OfflineActions` and `SharedModels`, as Librarian does. Commit and
+  Resolve Conflicts... are then shown once, and run for the kind of model that is open. An application's own kind of server can
+  join them with `DocumentActions.addCommitAction` and `addResolveConflictsAction`.
 - **Branches.** When the repository keeps branches, the window title, the navigator and the History view show the
   model's branch, and the File menu's **Switch Branch...**, **New Branch...** and **Merge
   Branch...** (`BranchActions`), after Commit and Rollback, are enabled. Switch and New need the changes committed or rolled back

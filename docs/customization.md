@@ -3240,7 +3240,8 @@ The other steps take about as long as they did.
   CDO tests use it too.
 - **The generator** (built). A GenModel setting, `cdo`, adds the feature, `SharedModels.install` and a launch for the development server to a generated desktop application, and `offline` adds
   offline work. It warns about feature maps.
-- **Librarian, live.** Librarian gets shared editing beside its offline work, and the documentation walks through two librarians editing one library: a change arriving, a lock, a conflict and a merge.
+- **Librarian, live** (built). Librarian gets shared editing beside its offline work, and the documentation walks through two librarians editing one library: a change arriving, a lock, a conflict and a merge ([Two librarians, one library](guide/together.md)). Writing it down showed that
+  users had no way to name a server or to put a model on one, so File > Add Repository... and Save on Server... were added for every application.
 - **Speed is checked in CI** (built), as for files: Athenaeum on a CDO server of the test's own with a round trip of 2 ms, without its reading lists. Opening should take 5 seconds, the other steps what they may take on a file, and each
   fails at twice that. `SharedLoadingTest` counts requests already, which no slow machine can disturb.
 
