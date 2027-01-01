@@ -57,7 +57,7 @@ ships these:
 
 `com.humanfactor.emf.vernacular.emfstore.feature`, which only applications working offline on an EMFStore server install,
 ships these. EMFStore's client and its Cambium migrator aren't shipped: they install from the site of the EMFStore fork Bindery uses
-(`https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.14.0/`), which the repository references, under their
+(`https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.16.0/`), which the repository references, under their
 own licenses.
 
 | Bundles | Project | Provider | License |
