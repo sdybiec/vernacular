@@ -133,6 +133,22 @@ class ModelTableTest {
 		return table.getColumns().stream().filter(c -> c.id().equals(id)).findFirst().orElseThrow();
 	}
 
+	/** As another user's do in a shared model. */
+	@Test
+	void changesOnAnotherThreadShowSoon() throws Exception {
+		ModelTable table = table();
+		Thread other = new Thread(() -> {
+			emma.eSet(m.bookTitle, "Emma (1815)");
+			m.books(library).add(m.newBook("Persuasion"));
+		});
+		other.start();
+		other.join();
+		while (Display.getCurrent().readAndDispatch()) {
+			// Keep going.
+		}
+		assertEquals(List.of("Dune", "Emma (1815)", "Persuasion"), column(table, 1));
+	}
+
 	@Test
 	void defaultColumnsAreTheLabelAndTheSimpleFeatures() {
 		assertEquals(List.of("label", "title", "isbn", "pages", "author"),

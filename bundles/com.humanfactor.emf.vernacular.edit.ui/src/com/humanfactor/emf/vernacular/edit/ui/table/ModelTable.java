@@ -91,12 +91,12 @@ public class ModelTable {
 		this.rows = new ListRows(this.columns, new ListRows.Changes() {
 			@Override
 			public void rowsChanged() {
-				viewer.refresh();
+				ListRows.show(viewer.getControl(), viewer::refresh);
 			}
 
 			@Override
 			public void rowChanged(EObject row) {
-				ModelTable.this.rowChanged(row);
+				ListRows.show(viewer.getControl(), () -> ModelTable.this.rowChanged(row));
 			}
 		});
 		viewer = new TableViewer(parent, SWT.BORDER | SWT.MULTI | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL
@@ -336,9 +336,6 @@ public class ModelTable {
 	// Following the model
 
 	private void rowChanged(EObject row) {
-		if (viewer.getControl().isDisposed()) {
-			return;
-		}
 		if (sortOrder.isEmpty()) {
 			viewer.update(row, null);
 		} else {
