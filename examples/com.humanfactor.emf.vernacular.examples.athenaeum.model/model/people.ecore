@@ -58,7 +58,7 @@
       <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
         <details key="notBlank" value="true"/>
         <details key="pattern" value="\d{8}"/>
-        <details key="pattern.message" value="{0} should be 8 digits."/>
+        <details key="pattern.message" value="%cardNumber.pattern"/>
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="profession" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">

@@ -39,6 +39,7 @@ import org.eclipse.emf.edit.command.DragAndDropFeedback;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CLabel;
@@ -252,6 +253,19 @@ class AthenaeumTest {
 	private ObjectForm form(EObject object) {
 		return ObjectForm.of(object, domain, Initialization.fromAnnotations(),
 				((AdapterFactoryEditingDomain) domain).getAdapterFactory());
+	}
+
+	/** Their texts are beside the model files, by the keys the packages name. */
+	@Test
+	void theRulesOfThePackagesSayWhatIsWrong() {
+		Loan loan = openLoan();
+		set(loan.getCopy().getWork(), CatalogPackage.Literals.WORK__REFERENCE_ONLY, true);
+		set(loan.getBorrower(), PeoplePackage.Literals.BORROWER__BLOCKED, true);
+		String label = ((IItemLabelProvider) document.getLabelAdapterFactory().adapt(loan, IItemLabelProvider.class)).getText(loan);
+		assertEquals(List.of("This work stays in the library, so " + label + " can't be a loan.",
+				"The borrower of " + label + " may not borrow for now."),
+				RuleDiagnostic.collect(document.getValidation().getValidator().validate(loan)).stream()
+						.map(RuleDiagnostic::getMessage).toList());
 	}
 
 	@Test

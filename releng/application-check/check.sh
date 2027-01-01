@@ -65,27 +65,75 @@ start() { # <name of its workspace, configuration and log> <product>
 		-configuration "$target/$1-configuration" > "$log" 2>&1
 	status=$?
 	set -e
-	# Errors in the log.
-	errors=$(awk '/^!ENTRY / { error = ($3 == 4); next }
-		/^!MESSAGE / && error { print }
-		{ error = 0 }' "$log")
+	errors=$(errors_in "$log")
 	if [ "$status" -ne 124 ] || [ -n "$errors" ] || grep -q "could not be found" "$log"; then
 		echo "The $1 application failed (exit $status, 124 means it kept running):" >&2
 		cat "$log" >&2
 		return 1
 	fi
 }
+# Errors in the log of a run.
+errors_in() {
+	awk '/^!ENTRY / { error = ($3 == 4); next }
+		/^!MESSAGE / && error { print }
+		{ error = 0 }' "$1"
+}
+
+# The application for a CDO server with one: the development server as its own process, a run that stores a
+# library on it, and a later run that opens it.
+use_server() {
+	local product="$target/products/librarian.on.server.product/linux/gtk/x86_64" log="$target/server.log"
+	local server address="" step status=0
+	"$product/eclipse" -nosplash -consoleLog -data "$target/server" -configuration "$target/server-configuration" \
+		-application com.humanfactor.emf.vernacular.cdo.server.application \
+		-folder "$target/server-data" -port 0 > "$log" 2>&1 &
+	server=$!
+	for _ in $(seq 60); do
+		address=$(sed -n 's/^The CDO server is running at //p' "$log")
+		if [ -n "$address" ] || ! kill -0 "$server" 2> /dev/null; then
+			break
+		fi
+		sleep 1
+	done
+	if [ -z "$address" ]; then
+		echo "The CDO server didn't start:" >&2
+		cat "$log" >&2
+		status=1
+	fi
+	for step in store open; do
+		if [ "$status" -ne 0 ]; then
+			break
+		fi
+		log="$target/$step.log"
+		timeout 120 "$product/eclipse" -nosplash -consoleLog -data "$target/$step" \
+			-configuration "$target/$step-configuration" -vmargs "-Dserver=$address" "-Dstep=$step" > "$log" 2>&1 || status=1
+		if [ "$status" -ne 0 ] || ! grep -q "^SERVER-CHECK passed: $step$" "$log" || [ -n "$(errors_in "$log")" ]; then
+			echo "The generated application failed with a CDO server, step $step:" >&2
+			cat "$log" >&2
+			status=1
+		fi
+	done
+	# The launcher's own process, and the Java one it started.
+	pkill -P "$server" 2> /dev/null || true
+	kill "$server" 2> /dev/null || true
+	wait "$server" 2> /dev/null || true
+	return "$status"
+}
+
 start light "$product" &
 light=$!
 start dark "$product" &
 dark=$!
 start shared "$shared" &
 online=$!
+use_server &
+served=$!
 failed=0
 wait "$light" || failed=1
 wait "$dark" || failed=1
 wait "$online" || failed=1
+wait "$served" || failed=1
 if [ "$failed" -ne 0 ]; then
 	exit 1
 fi
-echo "The generated applications built against $repository, and ran for 45 seconds without errors, one in each theme and one for a CDO server."
+echo "The generated applications built against $repository, and ran for 45 seconds without errors, one in each theme and one for a CDO server, which also stored a library on a server and opened it again."

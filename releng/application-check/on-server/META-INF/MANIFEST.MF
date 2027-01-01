@@ -1,0 +1,15 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Check of the Shared Library on a Server
+Bundle-SymbolicName: librarian.on.server;singleton:=true
+Bundle-Version: 1.0.0.qualifier
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Automatic-Module-Name: librarian.on.server
+Require-Bundle: librarian,
+ librarian.shared,
+ com.humanfactor.emf.vernacular.app.ui,
+ org.eclipse.ui,
+ org.eclipse.core.runtime,
+ org.eclipse.e4.core.services
+Import-Package: org.osgi.service.event
+Bundle-ActivationPolicy: lazy

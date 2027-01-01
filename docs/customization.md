@@ -3264,10 +3264,10 @@ desktop users already have to the browser.
 
 #### Loose ends first
 
-- **Access keys.** Some English File menu items share one, such as Save on Server... and Open from Server.... Each item of a menu gets one of its own, and the test that checks the German menus checks
-  the English ones too.
-- **Athenaeum's rule messages** become keys with German texts, as Librarian's are.
-- **A generated CDO application is used in a test.** Today the test starts one and looks for errors. It will also store a model on a development server and open it again.
+- **Access keys** (built). Several English File menu items shared a letter, such as Save on Server... and Open from Server.... No two items of a menu share one now. Access... and Add Repository...
+  have none, since there are more items than letters that suit them. `AccessKeysTest` checks the menu bar's menus in English and in German.
+- **Athenaeum's rule messages** (built) are keys with English and German texts, as Librarian's are, in a properties file beside each package's model file. The rule in its code, and its quick fix, have theirs there too.
+- **A generated CDO application is used in a test** (built). `releng/application-check` starts the development server as its own process. The generated application stores a library on it and commits a change, and a second run opens it again.
 - **Bindery's location dialog** gets a name for its tree, which screen readers need, and texts that can be translated, with German ones. Today its title, labels and buttons are English in every language.
 
 #### A lost connection

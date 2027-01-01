@@ -53,6 +53,7 @@
               <reportsDirectory>${project.build.directory}/surefire-reports-german</reportsDirectory>
               <includes>
                 <include>**/GermanTest.class</include>
+                <include>**/AccessKeysTest.class</include>
                 <include>**/LibrarianAgreementTest.class</include>
               </includes>
               <excludes combine.self="override"/>

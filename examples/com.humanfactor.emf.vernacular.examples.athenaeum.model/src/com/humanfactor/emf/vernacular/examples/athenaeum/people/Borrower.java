@@ -45,7 +45,7 @@ public interface Borrower extends Person {
 	 * @return the value of the '<em>Card Number</em>' attribute.
 	 * @see #setCardNumber(String)
 	 * @see com.humanfactor.emf.vernacular.examples.athenaeum.people.PeoplePackage#getBorrower_CardNumber()
-	 * @model annotation="http://www.humanfactor.com/vernacular/validation notBlank='true' pattern='\\d{8}' pattern.message='{0} should be 8 digits.'"
+	 * @model annotation="http://www.humanfactor.com/vernacular/validation notBlank='true' pattern='\\d{8}' pattern.message='%cardNumber.pattern'"
 	 * @generated
 	 */
 	String getCardNumber();

@@ -17,6 +17,7 @@ import org.eclipse.emf.common.util.URI;
 import org.eclipse.jface.dialogs.IDialogSettings;
 import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.application.ActionBarAdvisor;
@@ -43,6 +44,8 @@ import com.humanfactor.emf.vernacular.report.ProblemReports;
  * closes it.
  */
 public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
+
+	private static final int WAKE_MILLISECONDS = 500;
 
 	/** The system property that says whether to load model files again as they are saved: see {@link #reloadsFiles()}. */
 	public static final String RELOAD_PROPERTY = "com.humanfactor.emf.vernacular.reload";
@@ -249,6 +252,31 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 		PreferencePages.addTo(PlatformUI.getWorkbench().getPreferenceManager(), applicationName);
 		if (problemReports != null) {
 			problemReports.watchCommands();
+		}
+	}
+
+	/**
+	 * Eclipse opens the windows from another thread, and waits for it to wake the
+	 * display. SWT can miss that on a busy computer, and then sleeps until the
+	 * user moves the mouse, or forever in a test. So the display wakes by itself
+	 * while the windows open.
+	 */
+	@Override
+	public boolean openWindows() {
+		Display display = PlatformUI.getWorkbench().getDisplay();
+		Runnable wake = new Runnable() {
+			@Override
+			public void run() {
+				display.timerExec(WAKE_MILLISECONDS, this);
+			}
+		};
+		wake.run();
+		try {
+			return super.openWindows();
+		} finally {
+			if (!display.isDisposed()) {
+				display.timerExec(-1, wake);
+			}
 		}
 	}
 

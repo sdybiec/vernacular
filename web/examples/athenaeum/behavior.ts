@@ -16,8 +16,9 @@ import { Behavior } from "../../src/behavior.ts";
 import { today } from "../../src/days.ts";
 import { Fix } from "../../src/fixes.ts";
 import { loadEcore } from "../../src/metamodels.ts";
+import { modelText } from "../../src/model-texts.ts";
 import { CopyPolicy, Drop } from "../../src/policies.ts";
-import { ModelRules, Rule, type RuleRegistry } from "../../src/validation.ts";
+import { formatMessage, ModelRules, Rule, type RuleRegistry } from "../../src/validation.ts";
 
 /** The model's packages, the library's first: each has files of its own. */
 export const PACKAGES = ["athenaeum", "catalog", "people", "circulation"] as const;
@@ -75,13 +76,18 @@ function canLend(copy: EObject, loan: EObject): boolean {
  */
 export function athenaeumRules(packages: readonly EPackage[]): RuleRegistry {
   const due = features(packages)("Loan", "due");
+  // From circulation.properties, in the page's language.
+  const text = (key: string, ...values: readonly unknown[]) => {
+    const found = modelText(due.eContainingClass!.ePackage!, `%${key}`);
+    return found === null ? key : formatMessage(found, ...values);
+  };
   return ModelRules.registry(...packages).add(eClass(packages, "Loan"),
     Rule.of("circulation.Loan.dueAfterBorrowed", "General", "A loan isn't due before it was borrowed.", (loan, reporter) => {
       const [borrowed, ends] = [loan.eGet("borrowed") as Date | null, loan.eGet("due") as Date | null];
       if (borrowed && ends && ends < borrowed) {
         const usual = new Date(borrowed.getFullYear(), borrowed.getMonth(), borrowed.getDate() + LOAN_DAYS);
-        reporter.report("error", "The loan is due before it was borrowed.", due,
-          [Fix.set(`Make It Due ${LOAN_DAYS} Days After`, loan, due, usual)]);
+        reporter.report("error", text("dueAfterBorrowed"), due,
+          [Fix.set(text("makeItDue", LOAN_DAYS), loan, due, usual)]);
       }
     }));
 }

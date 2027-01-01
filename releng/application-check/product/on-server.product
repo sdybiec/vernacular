@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?pde version="3.5"?>
+<!-- The shared application, with the plug-in that uses it on a CDO server (../on-server) and the server itself.
+     Only for check.sh. -->
+<product name="Shared Library on a Server" uid="librarian.on.server.product" id="librarian.shared.product" application="librarian.shared.application" version="1.0.0.qualifier" type="mixed" includeLaunchers="true" autoIncludeRequirements="true">
+   <launcherArgs>
+      <vmArgs>-Dosgi.requiredJavaVersion=21</vmArgs>
+   </launcherArgs>
+   <plugins>
+      <plugin id="librarian"/>
+      <plugin id="librarian.edit"/>
+      <plugin id="librarian.shared"/>
+      <plugin id="librarian.on.server"/>
+   </plugins>
+   <features>
+      <feature id="org.eclipse.rcp" installMode="root"/>
+      <feature id="com.humanfactor.emf.vernacular.feature" installMode="root"/>
+      <feature id="com.humanfactor.emf.vernacular.cdo.feature" installMode="root"/>
+      <feature id="com.humanfactor.emf.vernacular.cdo.offline.feature" installMode="root"/>
+      <feature id="com.humanfactor.emf.vernacular.cdo.server.feature" installMode="root"/>
+   </features>
+   <configurations>
+      <plugin id="org.apache.felix.scr" autoStart="true" startLevel="2"/>
+      <plugin id="org.eclipse.core.runtime" autoStart="true" startLevel="0"/>
+      <plugin id="org.eclipse.equinox.common" autoStart="true" startLevel="2"/>
+      <plugin id="org.eclipse.equinox.event" autoStart="true" startLevel="2"/>
+      <plugin id="org.eclipse.equinox.simpleconfigurator" autoStart="true" startLevel="1"/>
+   </configurations>
+</product>

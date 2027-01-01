@@ -650,17 +650,17 @@ public class CirculationPackageImpl extends EPackageImpl implements CirculationP
 		   new String[] {
 			   "notBlank", "true",
 			   "pattern", "\\d{10}",
-			   "pattern.message", "{0} should be 10 digits."
+			   "pattern.message", "%barcode.pattern"
 		   });
 		addAnnotation
 		  (loanEClass,
 		   source,
 		   new String[] {
 			   "mayBeLent", "not copy.work.referenceOnly",
-			   "mayBeLent.message", "This work stays in the library, so {0} can\'t be a loan.",
+			   "mayBeLent.message", "%mayBeLent",
 			   "mayBeLent.feature", "copy",
 			   "borrowerMayBorrow", "returned or not borrower.blocked",
-			   "borrowerMayBorrow.message", "The borrower of {0} may not borrow for now.",
+			   "borrowerMayBorrow.message", "%borrowerMayBorrow",
 			   "borrowerMayBorrow.severity", "warning",
 			   "borrowerMayBorrow.feature", "borrower"
 		   });

@@ -68,7 +68,7 @@
       <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
         <details key="notBlank" value="true"/>
         <details key="pattern" value="\d{10}"/>
-        <details key="pattern.message" value="{0} should be 10 digits."/>
+        <details key="pattern.message" value="%barcode.pattern"/>
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EReference" name="work" eType="ecore:EClass catalog.ecore#//Work"
@@ -107,10 +107,10 @@
     </eAnnotations>
     <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
       <details key="mayBeLent" value="not copy.work.referenceOnly"/>
-      <details key="mayBeLent.message" value="This work stays in the library, so {0} can't be a loan."/>
+      <details key="mayBeLent.message" value="%mayBeLent"/>
       <details key="mayBeLent.feature" value="copy"/>
       <details key="borrowerMayBorrow" value="returned or not borrower.blocked"/>
-      <details key="borrowerMayBorrow.message" value="The borrower of {0} may not borrow for now."/>
+      <details key="borrowerMayBorrow.message" value="%borrowerMayBorrow"/>
       <details key="borrowerMayBorrow.severity" value="warning"/>
       <details key="borrowerMayBorrow.feature" value="borrower"/>
     </eAnnotations>

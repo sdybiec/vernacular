@@ -20,12 +20,13 @@
   </properties>
 
   <!-- The model, edit and application plug-ins that the application generator test exports
-       (-Dvernacular.generatedApplication), then the product. -->
+       (-Dvernacular.generatedApplication), the check of one of them with a CDO server, then the products. -->
   <modules>
     <module>generated/librarian</module>
     <module>generated/librarian.edit</module>
     <module>generated/librarian.app</module>
     <module>generated/librarian.shared</module>
+    <module>on-server</module>
     <module>product</module>
   </modules>
 
