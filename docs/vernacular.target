@@ -13,6 +13,12 @@
       <!-- Vernacular's runtime, with Bindery, Cambium, Tessera and the EMF and workbench bundles
            they require. -->
       <unit id="com.humanfactor.emf.vernacular.feature.feature.group" version="0.0.0"/>
+      <!-- For models on a CDO server, take these out of the comment: working online, offline, and
+           a server to develop with.
+      <unit id="com.humanfactor.emf.vernacular.cdo.feature.feature.group" version="0.0.0"/>
+      <unit id="com.humanfactor.emf.vernacular.cdo.offline.feature.feature.group" version="0.0.0"/>
+      <unit id="com.humanfactor.emf.vernacular.cdo.server.feature.feature.group" version="0.0.0"/>
+      -->
       <!-- The rest of an Eclipse RCP application, and launchers for exported products. -->
       <unit id="org.eclipse.rcp.feature.group" version="0.0.0"/>
       <unit id="org.eclipse.equinox.executable.feature.group" version="0.0.0"/>

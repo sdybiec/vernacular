@@ -11,6 +11,10 @@ package <%=ApplicationNames.packageName(genModel)%>;
 <%genModel.addImport("java.util.List");%>
 <%genModel.addImport("org.eclipse.ui.IPageLayout");%>
 <%genModel.addImport("com.humanfactor.emf.vernacular.app.ui.FormView");%>
+<%if (ApplicationNames.cdo(genModel)) {%>
+<%genModel.addImport("java.util.ArrayList");%>
+<%genModel.addImport("com.humanfactor.emf.vernacular.app.ui.HistoryView");%>
+<%}%>
 <%if (problems) {%>
 <%genModel.addImport("com.humanfactor.emf.vernacular.validation.ui.ProblemsView");%>
 <%}%>
@@ -54,5 +58,21 @@ public class <%=className%> extends ModelPerspective
 		return List.of(<%if (problems) {%>ProblemsView.ID, <%}%>IPageLayout.ID_PROP_SHEET, FormView.ID);
 	}
 
+<%if (ApplicationNames.cdo(genModel)) {%>
+	/**
+	 * The History view too, for models on a CDO server.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	protected List<String> getShowViewIds()
+	{
+		List<String> ids = new ArrayList<>(super.getShowViewIds());
+		ids.add(HistoryView.ID);
+		return ids;
+	}
+
+<%}%>
 }
 <%genModel.emitSortedImports();%>

@@ -24,11 +24,18 @@ public class ApplicationTemplate
   protected final String TEXT_7 = " file at a time." + NL + " * <!-- end-user-doc -->" + NL + " * @generated" + NL + " */" + NL + "public class ";
   protected final String TEXT_8 = " extends ModelApplication" + NL + "{" + NL + "\t/**" + NL + "\t * The application's id, as {@code -application} takes it." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static final String ID = \"";
   protected final String TEXT_9 = "\";" + NL + "" + NL + "\t/**" + NL + "\t * The application's name, shown in its window title." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static final String NAME = \"";
-  protected final String TEXT_10 = "\";" + NL + "" + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\t@Override" + NL + "\tprotected ModelWorkbenchAdvisor createAdvisor()" + NL + "\t{" + NL + "\t\treturn new ModelWorkbenchAdvisor(";
-  protected final String TEXT_11 = ".getDocument(), NAME, ";
-  protected final String TEXT_12 = ".ID," + NL + "\t\t\t\tList.of(";
-  protected final String TEXT_13 = ".EXTENSION));" + NL + "\t}" + NL + "" + NL + "}";
-  protected final String TEXT_14 = NL;
+  protected final String TEXT_10 = "\";" + NL + "" + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\t@Override" + NL + "\tprotected ModelWorkbenchAdvisor createAdvisor()" + NL + "\t{";
+  protected final String TEXT_11 = NL + "\t\tModelWorkbenchAdvisor advisor = new ModelWorkbenchAdvisor(";
+  protected final String TEXT_12 = ".getDocument(), NAME," + NL + "\t\t\t\t";
+  protected final String TEXT_13 = ".ID, List.of(";
+  protected final String TEXT_14 = ".EXTENSION));";
+  protected final String TEXT_15 = NL + "\t\t// Commit, Update and Sync, for local copies of models on a CDO server." + NL + "\t\tOfflineActions.install(advisor);";
+  protected final String TEXT_16 = NL + "\t\t// Models shared on a CDO server." + NL + "\t\tSharedModels.install(advisor);" + NL + "\t\treturn advisor;";
+  protected final String TEXT_17 = NL + "\t\treturn new ModelWorkbenchAdvisor(";
+  protected final String TEXT_18 = ".getDocument(), NAME, ";
+  protected final String TEXT_19 = ".ID," + NL + "\t\t\t\tList.of(";
+  protected final String TEXT_20 = NL + "\t}" + NL + "" + NL + "}";
+  protected final String TEXT_21 = NL;
 
   public String generate(Object argument)
   {
@@ -49,6 +56,8 @@ public class ApplicationTemplate
     genModel.addImport("java.util.List");
     genModel.addImport("com.humanfactor.emf.vernacular.app.ui.ModelApplication");
     genModel.addImport("com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor");
+    if (ApplicationNames.offline(genModel)) genModel.addImport("com.humanfactor.emf.vernacular.app.ui.OfflineActions");
+    if (ApplicationNames.cdo(genModel)) genModel.addImport("com.humanfactor.emf.vernacular.cdo.ui.SharedModels");
     stringBuffer.append(TEXT_5);
     stringBuffer.append(ApplicationNames.applicationName(genModel));
     stringBuffer.append(TEXT_6);
@@ -60,14 +69,30 @@ public class ApplicationTemplate
     stringBuffer.append(TEXT_9);
     stringBuffer.append(ApplicationNames.applicationName(genModel));
     stringBuffer.append(TEXT_10);
-    stringBuffer.append(modelClass);
+    if (ApplicationNames.cdo(genModel)) {
     stringBuffer.append(TEXT_11);
-    stringBuffer.append(ApplicationNames.perspectiveClassName(genModel));
-    stringBuffer.append(TEXT_12);
     stringBuffer.append(modelClass);
+    stringBuffer.append(TEXT_12);
+    stringBuffer.append(ApplicationNames.perspectiveClassName(genModel));
     stringBuffer.append(TEXT_13);
-    genModel.emitSortedImports();
+    stringBuffer.append(modelClass);
     stringBuffer.append(TEXT_14);
+    if (ApplicationNames.offline(genModel)) {
+    stringBuffer.append(TEXT_15);
+    }
+    stringBuffer.append(TEXT_16);
+    } else {
+    stringBuffer.append(TEXT_17);
+    stringBuffer.append(modelClass);
+    stringBuffer.append(TEXT_18);
+    stringBuffer.append(ApplicationNames.perspectiveClassName(genModel));
+    stringBuffer.append(TEXT_19);
+    stringBuffer.append(modelClass);
+    stringBuffer.append(TEXT_14);
+    }
+    stringBuffer.append(TEXT_20);
+    genModel.emitSortedImports();
+    stringBuffer.append(TEXT_21);
     return stringBuffer.toString();
   }
 }

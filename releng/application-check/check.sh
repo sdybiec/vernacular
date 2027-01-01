@@ -11,7 +11,7 @@ set -euo pipefail
 root=$(pwd)
 check="$root/releng/application-check"
 repository=${1:-$root/releng/com.humanfactor.emf.vernacular.repository/target/repository}
-projects=(librarian librarian.edit librarian.app)
+projects=(librarian librarian.edit librarian.app librarian.shared)
 
 for project in "${projects[@]}"; do
 	if [ ! -f "$check/generated/$project/META-INF/MANIFEST.MF" ]; then
@@ -24,21 +24,33 @@ for project in "${projects[@]}"; do
 	fi
 done
 
-# The target definition an application developer uses, pointed at this repository.
+# The target definition an application developer uses, pointed at this repository, with the units for
+# models on a CDO server taken out of their comment.
 mkdir -p "$check/target-platform"
 placeholder='jar:file:/path/to/vernacular-repository-0.1.0.zip!/'
 grep -qF "$placeholder" "$root/docs/vernacular.target"
-sed "s|$placeholder|file:$repository|" "$root/docs/vernacular.target" > "$check/target-platform/vernacular.target"
+sed -e "s|$placeholder|file:$repository|" \
+	-e '/a server to develop with\.$/s/$/ -->/' -e '/vernacular.cdo.server.feature/{n;/^ *-->$/d;}' \
+	"$root/docs/vernacular.target" > "$check/target-platform/vernacular.target"
 
 mvn -B -ntp -f "$check/pom.xml" clean verify
 
-# Start the product, in the light theme and as a user who chose the dark one, and expect it to keep
-# running without logging errors. A missing bundle or a failing application either stops it or logs
+# Start the product, in the light theme and as a user who chose the dark one, and the one for a CDO
+# server, and expect each to keep running without logging errors. A missing bundle or a failing application either stops it or logs
 # an error (with a dialog that keeps it open).
 target="$check/product/target"
 product="$target/products/librarian.app.product/linux/gtk/x86_64"
+shared="$target/products/librarian.shared.product/linux/gtk/x86_64"
 if ! compgen -G "$product/plugins/org.eclipse.ui.themes_*" > /dev/null; then
 	echo "The product has no themes" >&2
+	exit 1
+fi
+if compgen -G "$product/plugins/*cdo*" > /dev/null; then
+	echo "The product for files has CDO in it" >&2
+	exit 1
+fi
+if ! compgen -G "$shared/plugins/com.humanfactor.emf.bindery.engine.cdo.offline_*" > /dev/null; then
+	echo "The product for a CDO server can't work offline" >&2
 	exit 1
 fi
 chosen="$target/dark/.metadata/.plugins/org.eclipse.core.runtime/.settings"
@@ -46,10 +58,10 @@ mkdir -p "$chosen"
 printf 'eclipse.preferences.version=1\nthemeid=org.eclipse.e4.ui.css.theme.e4_dark\n' \
 	> "$chosen/org.eclipse.e4.ui.css.swt.theme.prefs"
 
-start() { # <theme, naming its workspace, configuration and log>
+start() { # <name of its workspace, configuration and log> <product>
 	local log="$target/$1.log" status errors
 	set +e
-	timeout 45 "$product/eclipse" -nosplash -consoleLog -data "$target/$1" \
+	timeout 45 "$2/eclipse" -nosplash -consoleLog -data "$target/$1" \
 		-configuration "$target/$1-configuration" > "$log" 2>&1
 	status=$?
 	set -e
@@ -58,19 +70,22 @@ start() { # <theme, naming its workspace, configuration and log>
 		/^!MESSAGE / && error { print }
 		{ error = 0 }' "$log")
 	if [ "$status" -ne 124 ] || [ -n "$errors" ] || grep -q "could not be found" "$log"; then
-		echo "The application failed in the $1 theme (exit $status, 124 means it kept running):" >&2
+		echo "The $1 application failed (exit $status, 124 means it kept running):" >&2
 		cat "$log" >&2
 		return 1
 	fi
 }
-start light &
+start light "$product" &
 light=$!
-start dark &
+start dark "$product" &
 dark=$!
+start shared "$shared" &
+online=$!
 failed=0
 wait "$light" || failed=1
 wait "$dark" || failed=1
+wait "$online" || failed=1
 if [ "$failed" -ne 0 ]; then
 	exit 1
 fi
-echo "The generated application built against $repository, and ran for 45 seconds in each theme without errors."
+echo "The generated applications built against $repository, and ran for 45 seconds without errors, one in each theme and one for a CDO server."

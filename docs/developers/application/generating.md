@@ -39,6 +39,8 @@ GenModel:
 | `extension` | the package's first file extension | Files the application opens |
 | `itemProviders` | `generated` | `generated` uses the edit plug-in; `reflective` needs none |
 | `validation` | `annotations` | `annotations` uses `ModelRules`; `generated` uses the validation plug-in; `none` leaves validation off |
+| `cdo` | `false` | `true` also opens models [shared on a CDO server](#models-on-a-cdo-server) |
+| `offline` | `false` | `true`, with `cdo`, also works offline on local copies of those models |
 | `pluginId`, `packageName`, `projectDirectory` | `<model plug-in>.app` | Where the plug-in goes |
 | `webProjectDirectory` | `<model project>.web` | Where the [browser application](#generating-a-browser-application) goes |
 | `webVellum` | `false` | `true` gives the browser application working offline on a Vellum server |
@@ -46,12 +48,42 @@ GenModel:
 
 Unknown keys and bad values are reported as warnings, and the rest is still generated; an
 unknown root class stops generation. As with validation code, regeneration keeps methods marked
-`@generated NOT` and leaves an edited `MANIFEST.MF`, `build.properties` and `plugin.xml` alone.
+`@generated NOT` and leaves an existing `MANIFEST.MF`, `build.properties`, `plugin.xml` and launch configuration alone.
 A Vernacular model file is written only when there is none, so it's the application's own
 afterwards; delete it to use the annotations alone. An application generated before files existed
 needs `model/` added to `bin.includes` in its `build.properties`, since that file isn't rewritten.
 The generator also runs from code: `ApplicationGenerator.generate(genModel, monitor)`. Model
 upgrades stay in the model plug-in, where Cambium finds them.
+
+## Models on a CDO server
+
+With `cdo` set to `true`, the application opens files and also [models shared on a CDO server](shared-models.md):
+
+- its `MANIFEST.MF` requires `com.humanfactor.emf.vernacular.cdo.ui`;
+- its application class installs `SharedModels`, for Commit, Rollback, locks, conflicts, branches and Repository Information;
+- Window > Show View offers the History view;
+- a launch configuration, **`<Prefix>` CDO Server**, starts the [development server](shared-models.md#a-server-to-develop-with),
+  which keeps its data in the workspace. Start it, then the application, and save a model as
+  `cdo://localhost:2036/repo/branch.library`.
+
+With `offline` set to `true` as well, the application class also installs `OfflineActions`, for
+[local copies](offline.md) of the models: Open from Server..., Commit, Update and Sync.
+
+The features they need go in the target platform and the product:
+
+| Feature | For | In the product |
+|---|---|---|
+| `com.humanfactor.emf.vernacular.cdo.feature` | `cdo` | yes |
+| `com.humanfactor.emf.vernacular.cdo.offline.feature` | `offline`; without it, the offline actions have no CDO server to open from | yes |
+| `com.humanfactor.emf.vernacular.cdo.server.feature` | the launch configuration | no |
+
+`docs/vernacular.target` has all three, in a comment to remove.
+
+CDO can't store feature maps, so the generator warns about each one that the model's objects would be saved with. Use one
+list of a common supertype instead.
+
+To add either setting to an application generated before, delete its `MANIFEST.MF` first, or add
+`com.humanfactor.emf.vernacular.cdo.ui` to its `Require-Bundle` yourself, since that file isn't rewritten.
 
 ## Generating a browser application
 

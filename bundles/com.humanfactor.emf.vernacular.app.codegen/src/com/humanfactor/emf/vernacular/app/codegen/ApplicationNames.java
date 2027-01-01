@@ -10,6 +10,7 @@
 package com.humanfactor.emf.vernacular.app.codegen;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -20,6 +21,8 @@ import org.eclipse.emf.codegen.ecore.genmodel.GenModel;
 import org.eclipse.emf.codegen.ecore.genmodel.GenPackage;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.util.FeatureMapUtil;
 import com.humanfactor.emf.vernacular.validation.codegen.ValidationNames;
 
 /**
@@ -47,6 +50,13 @@ import com.humanfactor.emf.vernacular.validation.codegen.ValidationNames;
  * <dd>{@code annotations} (the default) to validate with the rules annotated
  * on the Ecore model, read as the application runs; {@code generated} to use
  * the validation plug-in's validators; or {@code none}.</dd>
+ * <dt>{@code cdo}</dt>
+ * <dd>{@code true} for an application that also opens models shared on a CDO
+ * server, with a launch configuration for a server to develop with;
+ * {@code false} (the default) for files only.</dd>
+ * <dt>{@code offline}</dt>
+ * <dd>{@code true}, with {@code cdo}, to work offline on local copies of those
+ * models too; {@code false} by default.</dd>
  * <dt>{@code projectDirectory}, {@code pluginId}, {@code packageName}</dt>
  * <dd>where the application goes.</dd>
  * <dt>{@code webProjectDirectory}</dt>
@@ -88,7 +98,7 @@ public final class ApplicationNames {
 	}
 
 	private static final Set<String> KEYS = Set.of("rootClass", "name", "extension", "itemProviders", "validation",
-			"projectDirectory", "pluginId", "packageName", "webProjectDirectory", "webVellum", "webCheckouts");
+			"cdo", "offline", "projectDirectory", "pluginId", "packageName", "webProjectDirectory", "webVellum", "webCheckouts");
 
 	private ApplicationNames() {
 	}
@@ -156,6 +166,21 @@ public final class ApplicationNames {
 			return Validation.GENERATED;
 		}
 		return "none".equals(configured) ? Validation.NONE : Validation.ANNOTATIONS;
+	}
+
+	/** Whether the application opens models shared on a CDO server. */
+	public static boolean cdo(GenModel genModel) {
+		return "true".equals(setting(genModel, "cdo"));
+	}
+
+	/** Whether the application works offline on local copies of a CDO server's models; only with {@link #cdo}. */
+	public static boolean offline(GenModel genModel) {
+		return cdo(genModel) && "true".equals(setting(genModel, "offline"));
+	}
+
+	/** The name of the launch configuration for a CDO server to develop with, such as {@code Library CDO Server}. */
+	public static String serverLaunchName(GenModel genModel) {
+		return prefix(genModel) + " CDO Server";
 	}
 
 	/**
@@ -326,6 +351,11 @@ public final class ApplicationNames {
 			}
 			check(problems, genModel, "itemProviders", "generated", "reflective");
 			check(problems, genModel, "validation", "annotations", "generated", "none");
+			check(problems, genModel, "cdo", "true", "false");
+			check(problems, genModel, "offline", "true", "false");
+			if ("true".equals(setting(genModel, "offline")) && !cdo(genModel)) {
+				problems.add("The application setting offline is for models on a CDO server; set cdo to 'true' too.");
+			}
 			check(problems, genModel, "webVellum", "true", "false");
 		}
 		if (rootClass(genModel) == null) {
@@ -334,6 +364,34 @@ public final class ApplicationNames {
 					: "This GenModel has no class that can be the root of a document. Set rootClass.");
 		}
 		return problems;
+	}
+
+	/**
+	 * What CDO can't store of the model, in words, if the application is to open
+	 * models on a CDO server: the feature maps its objects would be saved with.
+	 */
+	static List<String> cdoProblems(GenModel genModel) {
+		if (!cdo(genModel)) {
+			return List.of();
+		}
+		Set<EStructuralFeature> featureMaps = new LinkedHashSet<>();
+		for (GenPackage genPackage : packages(genModel)) {
+			for (GenClass genClass : genPackage.getGenClasses()) {
+				if (genClass.isAbstract() || genClass.isInterface()) {
+					continue;
+				}
+				for (EStructuralFeature feature : genClass.getEcoreClass().getEAllStructuralFeatures()) {
+					if (FeatureMapUtil.isFeatureMap(feature) && !feature.isTransient()) {
+						featureMaps.add(feature);
+					}
+				}
+			}
+		}
+		return featureMaps.stream()
+				.map(feature -> feature.getEContainingClass().getName() + "." + feature.getName()
+						+ " is a feature map, which CDO can't store, so models with it can't be saved on a CDO server."
+						+ " Use one list of a common supertype instead.")
+				.toList();
 	}
 
 	private static void check(List<String> problems, GenModel genModel, String key, String... allowed) {

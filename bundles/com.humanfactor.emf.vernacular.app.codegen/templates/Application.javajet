@@ -10,6 +10,8 @@ package <%=ApplicationNames.packageName(genModel)%>;
 <%genModel.addImport("java.util.List");%>
 <%genModel.addImport("com.humanfactor.emf.vernacular.app.ui.ModelApplication");%>
 <%genModel.addImport("com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor");%>
+<%if (ApplicationNames.offline(genModel)) genModel.addImport("com.humanfactor.emf.vernacular.app.ui.OfflineActions");%>
+<%if (ApplicationNames.cdo(genModel)) genModel.addImport("com.humanfactor.emf.vernacular.cdo.ui.SharedModels");%>
 
 /**
  * <!-- begin-user-doc -->
@@ -43,8 +45,20 @@ public class <%=className%> extends ModelApplication
 	@Override
 	protected ModelWorkbenchAdvisor createAdvisor()
 	{
+<%if (ApplicationNames.cdo(genModel)) {%>
+		ModelWorkbenchAdvisor advisor = new ModelWorkbenchAdvisor(<%=modelClass%>.getDocument(), NAME,
+				<%=ApplicationNames.perspectiveClassName(genModel)%>.ID, List.of(<%=modelClass%>.EXTENSION));
+<%if (ApplicationNames.offline(genModel)) {%>
+		// Commit, Update and Sync, for local copies of models on a CDO server.
+		OfflineActions.install(advisor);
+<%}%>
+		// Models shared on a CDO server.
+		SharedModels.install(advisor);
+		return advisor;
+<%} else {%>
 		return new ModelWorkbenchAdvisor(<%=modelClass%>.getDocument(), NAME, <%=ApplicationNames.perspectiveClassName(genModel)%>.ID,
 				List.of(<%=modelClass%>.EXTENSION));
+<%}%>
 	}
 
 }

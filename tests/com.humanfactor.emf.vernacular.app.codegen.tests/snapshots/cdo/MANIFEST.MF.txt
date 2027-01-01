@@ -1,0 +1,17 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Library
+Bundle-SymbolicName: snapshot.shared.app;singleton:=true
+Bundle-Version: 1.0.0.qualifier
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Automatic-Module-Name: snapshot.shared.app
+Export-Package: test.snapshot_shared.library.app
+Require-Bundle: snapshot.shared,
+ snapshot.shared.edit,
+ com.humanfactor.emf.vernacular.app.ui;bundle-version="[0.1.0,1.0.0)",
+ com.humanfactor.emf.vernacular.cdo.ui;bundle-version="[0.1.0,1.0.0)",
+ com.humanfactor.emf.vernacular.validation.ui;bundle-version="[0.1.0,1.0.0)",
+ org.eclipse.ui,
+ org.eclipse.core.runtime,
+ org.eclipse.equinox.app
+Bundle-ActivationPolicy: lazy

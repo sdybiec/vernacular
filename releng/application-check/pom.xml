@@ -25,6 +25,7 @@
     <module>generated/librarian</module>
     <module>generated/librarian.edit</module>
     <module>generated/librarian.app</module>
+    <module>generated/librarian.shared</module>
     <module>product</module>
   </modules>
 

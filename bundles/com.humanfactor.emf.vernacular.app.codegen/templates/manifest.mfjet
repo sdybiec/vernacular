@@ -7,6 +7,7 @@
 <%if (ApplicationNames.itemProviders(genModel) == ApplicationNames.ItemProviders.GENERATED && !required.contains(genModel.getEditPluginID())) required.add(genModel.getEditPluginID());%>
 <%if (ApplicationNames.validation(genModel) == ApplicationNames.Validation.GENERATED) required.add(ApplicationNames.validationPluginId(genModel));%>
 <%required.add("com.humanfactor.emf.vernacular.app.ui;bundle-version=\"[0.1.0,1.0.0)\"");%>
+<%if (ApplicationNames.cdo(genModel)) required.add("com.humanfactor.emf.vernacular.cdo.ui;bundle-version=\"[0.1.0,1.0.0)\"");%>
 <%if (ApplicationNames.validation(genModel) != ApplicationNames.Validation.NONE) required.add("com.humanfactor.emf.vernacular.validation.ui;bundle-version=\"[0.1.0,1.0.0)\"");%>
 <%required.add("org.eclipse.ui");%>
 <%required.add("org.eclipse.core.runtime");%>
