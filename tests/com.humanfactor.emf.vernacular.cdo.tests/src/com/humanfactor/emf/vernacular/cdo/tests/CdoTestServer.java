@@ -27,16 +27,10 @@ import org.eclipse.emf.cdo.server.ocl.OCLQueryHandler;
 import org.eclipse.emf.cdo.spi.server.InternalRepository;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.net4j.Net4jUtil;
-import org.eclipse.net4j.connector.IConnector;
 import org.eclipse.net4j.jvm.JVMUtil;
-import org.eclipse.net4j.tcp.TCPUtil;
 import org.eclipse.net4j.util.container.ContainerUtil;
 import org.eclipse.net4j.util.container.IManagedContainer;
-import org.eclipse.net4j.util.lifecycle.ILifecycle;
-import org.eclipse.net4j.util.lifecycle.LifecycleException;
-import org.eclipse.net4j.util.lifecycle.LifecycleState;
 import org.eclipse.net4j.util.lifecycle.LifecycleUtil;
-import org.eclipse.spi.net4j.ConnectorFactory;
 
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
 import com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine;
@@ -55,7 +49,7 @@ final class CdoTestServer implements AutoCloseable {
 	/** Connects engines to the development server by its port, and to servers in this process by name. */
 	private static final CdoDocumentEngine.Connector CONNECTOR = (container, server) -> {
 		if (server.contains(":")) {
-			return connect(container, server);
+			return CdoDocumentEngine.TCP.connect(container, server);
 		}
 		synchronized (PREPARED) {
 			if (PREPARED.add(container)) {
@@ -64,30 +58,6 @@ final class CdoTestServer implements AutoCloseable {
 		}
 		return JVMUtil.getConnector(container, server);
 	};
-
-	/**
-	 * Connects as {@link CdoDocumentEngine#TCP} does, but waits only for as long as it takes. Net4j waits 10 seconds
-	 * for a server that refuses, and sometimes for one that has answered: it starts to listen for the answer after it
-	 * looked whether there is one.
-	 */
-	private static IConnector connect(IManagedContainer container, String server) {
-		IConnector connector = (IConnector) container.getElement(ConnectorFactory.PRODUCT_GROUP, TCPUtil.FACTORY_TYPE,
-				server, false);
-		ILifecycle lifecycle = (ILifecycle) connector;
-		lifecycle.activate();
-		long until = System.currentTimeMillis() + 10_000;
-		while (lifecycle.getLifecycleState() == LifecycleState.ACTIVATING && System.currentTimeMillis() < until) {
-			try {
-				Thread.sleep(2);
-			} catch (InterruptedException e) {
-				throw new IllegalStateException(e);
-			}
-		}
-		if (!lifecycle.isActive()) {
-			throw new LifecycleException("Could not connect to " + server);
-		}
-		return connector;
-	}
 
 	private final String name;
 	private final AutoCloseable server;
