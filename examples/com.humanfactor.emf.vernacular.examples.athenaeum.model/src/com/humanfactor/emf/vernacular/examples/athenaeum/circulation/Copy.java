@@ -50,7 +50,7 @@ public interface Copy extends EObject {
 	 * @return the value of the '<em>Barcode</em>' attribute.
 	 * @see #setBarcode(String)
 	 * @see com.humanfactor.emf.vernacular.examples.athenaeum.circulation.CirculationPackage#getCopy_Barcode()
-	 * @model annotation="http://www.humanfactor.com/vernacular/validation notBlank='true' pattern='\\d{10}' pattern.message='{0} should be 10 digits.'"
+	 * @model annotation="http://www.humanfactor.com/vernacular/validation notBlank='true' pattern='\\d{10}' pattern.message='%barcode.pattern'"
 	 * @generated
 	 */
 	String getBarcode();

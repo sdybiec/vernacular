@@ -498,7 +498,7 @@ public class PeoplePackageImpl extends EPackageImpl implements PeoplePackage {
 		   new String[] {
 			   "notBlank", "true",
 			   "pattern", "\\d{8}",
-			   "pattern.message", "{0} should be 8 digits."
+			   "pattern.message", "%cardNumber.pattern"
 		   });
 	}
 

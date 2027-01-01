@@ -9,11 +9,11 @@
 // Athenaeum's model without generated code: its four packages load together, and its small library reads, validates and
 // is saved as the desktop's generated code does.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { ResourceSet, type EObject } from "@emf-sapwood/core";
 import { loadXmi, saveXmi } from "@emf-sapwood/xmi";
-import { Behavior, modelPackages, resolveFeatureMaps, Validator } from "../src/index.ts";
+import { Behavior, loadVernacularFiles, modelPackages, resolveFeatureMaps, translationsBeside, Validator } from "../src/index.ts";
 import { loadAthenaeum, PACKAGES, values } from "./athenaeum.ts";
 
 const EXAMPLE = new URL("../../examples/com.humanfactor.emf.vernacular.examples.athenaeum.model/", import.meta.url);
@@ -74,5 +74,37 @@ test("what a file's reading lists link to is found when it is opened, and what i
     assert.equal(items[1], values(root, "books")[0], last);
     assert.equal(items[2].eIsProxy(), true, last);
     assert.equal([...set.resources].length, 1, "nothing was loaded for it");
+  }
+});
+
+test("the rules' messages are in the user's language", async () => {
+  for (const [language, ...expected] of [
+    ["en", "This work stays in the library, so In the Old Lion to ", " may not borrow for now.", "Card number should be 8 digits."],
+    ["de", "Dieses Werk bleibt in der Bibliothek, daher kann In the Old Lion to ", ": Diese Person darf derzeit nichts ausleihen.", "sollte aus 8 Ziffern bestehen."],
+  ]) {
+    const { packages } = await loadAthenaeum(PACKAGES.map((name) => text(`model/${name}.ecore`)));
+    for (const [i, name] of PACKAGES.entries()) {
+      await loadVernacularFiles(packages[i], {
+        uri: `mem:/${name}.vernacular`,
+        contents: text(`model/${name}.vernacular`),
+        translations: await translationsBeside(`model/${name}.vernacular`, language, async (path) =>
+          existsSync(new URL(path, EXAMPLE)) ? text(path) : null),
+      });
+    }
+    const [library] = packages;
+    const set = new ResourceSet();
+    modelPackages(library).forEach((each) => set.packageRegistry.register(each));
+    const resource = set.createResource("mem:/small.athenaeum");
+    loadXmi(resource, text("data/small.athenaeum"));
+    const root = resource.contents.get(0);
+    const loan = values(values(root, "branches")[0], "loans")[0];
+    loan.eSet("returned", null);
+    ((loan.eGet("copy") as EObject).eGet("work") as EObject).eSet("referenceOnly", true);
+    (loan.eGet("borrower") as EObject).eSet("blocked", true);
+    (loan.eGet("borrower") as EObject).eSet("cardNumber", "12");
+    const messages = (await Validator.fromAnnotations(modelPackages(library)).validate(root)).map((problem) => problem.message);
+    for (const text of expected) {
+      assert.ok(messages.some((message) => message.includes(text)), `${text} in ${messages.join("\n")}`);
+    }
   }
 });

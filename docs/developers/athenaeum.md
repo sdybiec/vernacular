@@ -37,8 +37,10 @@ through two packages:
 
 ```xml
 <details key="mayBeLent" value="not copy.work.referenceOnly"/>
-<details key="mayBeLent.message" value="This work stays in the library, so {0} can't be a loan."/>
+<details key="mayBeLent.message" value="%mayBeLent"/>
 ```
+
+Its message is a [key](validation.md#messages-in-several-languages), whose texts are in `circulation.properties` and, in German, `circulation_de.properties`.
 
 ## 2. A model file for each package
 

@@ -9,6 +9,7 @@
  */
 package com.humanfactor.emf.vernacular.examples.athenaeum.app;
 
+import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -42,6 +43,7 @@ import com.humanfactor.emf.vernacular.examples.athenaeum.circulation.Copy;
 import com.humanfactor.emf.vernacular.examples.athenaeum.circulation.Loan;
 import com.humanfactor.emf.vernacular.examples.athenaeum.people.Borrower;
 import com.humanfactor.emf.vernacular.examples.athenaeum.people.PeoplePackage;
+import com.humanfactor.emf.vernacular.expression.ModelTexts;
 import com.humanfactor.emf.vernacular.validation.ClassValidator;
 import com.humanfactor.emf.vernacular.validation.ModelRules;
 import com.humanfactor.emf.vernacular.validation.Rule;
@@ -106,11 +108,17 @@ public final class Athenaeum {
 						Rule.<Loan>of("circulation.Loan.dueAfterBorrowed", (loan, problems) -> {
 							LocalDate borrowed = loan.getBorrowed();
 							if (borrowed != null && loan.getDue() != null && loan.getDue().isBefore(borrowed)) {
-								problems.error("The loan is due before it was borrowed.", CirculationPackage.Literals.LOAN__DUE,
-										Fix.set("Make It Due %d Days After".formatted(LOAN_DAYS), loan,
+								problems.error(text("dueAfterBorrowed"), CirculationPackage.Literals.LOAN__DUE,
+										Fix.set(text("makeItDue", LOAN_DAYS), loan,
 												CirculationPackage.Literals.LOAN__DUE, borrowed.plusDays(LOAN_DAYS)));
 							}
 						})));
+	}
+
+	/** A text of {@code circulation.properties}, in the user's language. */
+	private static String text(String key, Object... values) {
+		String text = ModelTexts.get(CirculationPackage.eINSTANCE, "%" + key);
+		return text == null ? key : MessageFormat.format(text, values);
 	}
 
 	/**

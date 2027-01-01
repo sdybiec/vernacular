@@ -73,7 +73,8 @@ against the repository: the generator test generates the model, edit and applica
 from Librarian's own current model (`model/versions/2.0.0/library.ecore`, with EMF's default
 GenModel), and the check builds them using
 [docs/vernacular.target](https://github.com/sdybiec/vernacular/blob/main/docs/vernacular.target) as an application developer would, exports it as
-a product and starts it in the light and the dark theme, with a second one for models on a CDO server (`releng/application-check`). To run that check locally:
+a product and starts it in the light and the dark theme, with a second one for models on a CDO server (`releng/application-check`).
+That one also stores a library on the development server and opens it again in a later run. To run that check locally:
 
 ```bash
 xvfb-run -a mvn verify -Dvernacular.generatedApplication=$PWD/releng/application-check/generated
