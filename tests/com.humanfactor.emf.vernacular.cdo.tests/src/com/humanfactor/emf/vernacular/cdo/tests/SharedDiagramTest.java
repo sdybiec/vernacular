@@ -89,7 +89,7 @@ class SharedDiagramTest {
 
 	@BeforeEach
 	void setUp() {
-		server = new CdoTestServer("repo");
+		server = new CdoTestServer();
 		uri = server.uri("repo/Crew.team");
 		mine = CdoTestServer.client();
 		theirs = CdoTestServer.client();

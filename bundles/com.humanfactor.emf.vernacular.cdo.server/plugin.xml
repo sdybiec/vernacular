@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <!-- eclipse -nosplash -application com.humanfactor.emf.vernacular.cdo.server.application -folder <folder> -->
+   <extension
+         id="application"
+         name="Vernacular CDO Development Server"
+         point="org.eclipse.core.runtime.applications">
+      <application cardinality="1" thread="any" visible="true">
+         <run class="com.humanfactor.emf.vernacular.cdo.server.DevelopmentServerApplication"/>
+      </application>
+   </extension>
+</plugin>

@@ -65,7 +65,7 @@ class SharedLoadingTest {
 
 	@BeforeEach
 	void setUp() throws Exception {
-		server = new CdoTestServer("repo");
+		server = new CdoTestServer();
 		mine = CdoTestServer.client();
 		theirs = CdoTestServer.client();
 		document = new ModelDocument(M.team, new ReflectiveItemProviderAdapterFactory(), DeletionRules.fromAnnotations());

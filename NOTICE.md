@@ -40,6 +40,13 @@ built and tested with:
 |---|---|---|---|
 | `com.humanfactor.emf.bindery.engine.cdo.offline` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 
+`com.humanfactor.emf.vernacular.cdo.server.feature`, a CDO server for developers, ships one more, and
+`com.humanfactor.emf.bindery.keys` again:
+
+| Bundles | Project | Provider | License |
+|---|---|---|---|
+| `com.humanfactor.emf.bindery.engine.cdo.server` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+
 `com.humanfactor.emf.vernacular.vellum.feature`, which only applications working offline on a Vellum server install,
 ships these:
 

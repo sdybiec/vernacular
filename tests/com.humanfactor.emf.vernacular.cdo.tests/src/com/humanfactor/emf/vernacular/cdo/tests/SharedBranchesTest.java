@@ -78,7 +78,7 @@ class SharedBranchesTest {
 	}
 
 	private void start(boolean branches) {
-		server = new CdoTestServer("repo", branches);
+		server = branches ? new CdoTestServer() : new CdoTestServer(false, true);
 		uri = server.uri("repo/Crew.team");
 		mine = CdoTestServer.client();
 		document = new ModelDocument(M.team, new ReflectiveItemProviderAdapterFactory(), DeletionRules.fromAnnotations());

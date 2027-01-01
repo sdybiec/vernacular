@@ -239,6 +239,7 @@
       <repository location="https://sdybiec.github.io/Bindery/p2/"/>
       <unit id="com.humanfactor.emf.bindery.feature.feature.group" version="0.0.0"/>
       <unit id="com.humanfactor.emf.bindery.engine.cdo.offline" version="0.0.0"/>
+      <unit id="com.humanfactor.emf.bindery.engine.cdo.server" version="0.0.0"/>
       <unit id="com.humanfactor.emf.bindery.engine.emfstore" version="0.0.0"/>
     </location>
   </locations>

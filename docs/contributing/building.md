@@ -119,6 +119,7 @@ releng/browser-check/check.sh
 | `bundles/com.humanfactor.emf.vernacular.diagram.ui` | Optional: the diagram editor on GEF Classic, its layouts and layout files, and Open Diagram |
 | `bundles/com.humanfactor.emf.vernacular.emfstore` | Optional: the offline actions' binding for Bindery's EMFStore engine |
 | `bundles/com.humanfactor.emf.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback, Open Shared..., the conflict dialog, the History view and branches |
+| `bundles/com.humanfactor.emf.vernacular.cdo.server` | For developers: a CDO server to develop and test with, started with one command |
 | `bundles/com.humanfactor.emf.vernacular.app.codegen` | Application generators (JET templates in `templates/`; the browser application's plain templates in `src/.../browser/`) |
 | `bundles/com.humanfactor.emf.vernacular.app.codegen.ui` | Generate Application and Generate Browser Application commands |
 | `bundles/com.humanfactor.emf.vernacular.file.ui` | For the Eclipse IDE: problem markers on `.vernacular` files, and Move Presentation to Vernacular Model File |
@@ -132,6 +133,7 @@ releng/browser-check/check.sh
 | `features/com.humanfactor.emf.vernacular.cdo.feature` | Optional: Bindery's CDO engine and the shared models UI, which bring CDO and Net4j |
 | `features/com.humanfactor.emf.vernacular.vellum.feature` | Optional: Bindery's Vellum engine, EMFStore-NG's client and the Vellum binding |
 | `features/com.humanfactor.emf.vernacular.cdo.offline.feature` | Optional: Bindery's offline mode of the CDO engine, with CDO's workspaces, DB store and H2 |
+| `features/com.humanfactor.emf.vernacular.cdo.server.feature` | For developers: the development server and Bindery's check for duplicate keys, with CDO's server and H2 |
 | `features/com.humanfactor.emf.vernacular.emfstore.feature` | Optional: Bindery's EMFStore engine and its Cambium migrator, and the EMFStore binding; EMFStore's client comes from the site of the fork Bindery uses |
 | `features/com.humanfactor.emf.vernacular.tools.feature` | Tools feature: the generators and their commands, the checks on model files and their editor, for the Eclipse IDE |
 | `releng/figures` | Makes the icons bundle's letters and pictures from fonts and SVG files (`figures.py`) |
@@ -148,7 +150,7 @@ releng/browser-check/check.sh
 | `tests/com.humanfactor.emf.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
 | `tests/com.humanfactor.emf.vernacular.diagram.ui.tests` | Layouts, layout files, and the diagram editor and Open Diagram in a workbench |
 | `tests/com.humanfactor.emf.vernacular.emfstore.tests` | Offline documents against an EMFStore server in process: Commit, Update, Sync, out of date, conflicts, Share and Checkout |
-| `tests/com.humanfactor.emf.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, the History view, and branches |
+| `tests/com.humanfactor.emf.vernacular.cdo.tests` | Shared documents against the development server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, the History view, and branches |
 | `tests/com.humanfactor.emf.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/com.humanfactor.emf.vernacular.file.ui.tests` | Problem markers in a workspace, and Move Presentation |
 | `tests/com.humanfactor.emf.vernacular.workbench.tests` | The application as a domain: what it shows, Customize, its icons and palette, and large models |

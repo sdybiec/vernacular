@@ -30,6 +30,9 @@
    <feature id="com.humanfactor.emf.vernacular.cdo.offline.feature" version="0.0.0">
       <category name="vernacular"/>
    </feature>
+   <feature id="com.humanfactor.emf.vernacular.cdo.server.feature" version="0.0.0">
+      <category name="vernacular"/>
+   </feature>
    <feature id="com.humanfactor.emf.vernacular.vellum.feature" version="0.0.0">
       <category name="vernacular"/>
    </feature>

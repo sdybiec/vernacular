@@ -100,7 +100,7 @@ class OfflineCdoModelsTest {
 	@BeforeEach
 	void setUp() throws Exception {
 		folder = Files.createTempDirectory("vernacular-cdo-offline");
-		server = new CdoTestServer("repo", true, false, true);
+		server = new CdoTestServer();
 		uri = server.uri("repo/Crew.team");
 		mine = CdoTestServer.client(folder.resolve("sam").toFile());
 		theirs = CdoTestServer.client(folder.resolve("dana").toFile());

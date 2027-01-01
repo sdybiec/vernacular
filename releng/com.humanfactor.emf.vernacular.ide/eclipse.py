@@ -25,7 +25,8 @@ It generates, and checks are up to date:
   on GitHub Pages, since Maven takes Bindery from a local build the IDE can't see;
 - a launch configuration in each test bundle, running its tests as JUnit plug-in tests as Tycho does, and,
   where the Maven build runs a bundle's tests again in transactional domains, a second one doing the same;
-- Librarian.launch and Athenaeum.launch in the examples, running each as an Eclipse application.
+- Librarian.launch and Athenaeum.launch in the examples, running each as an Eclipse application;
+- CDO Development Server.launch in the server's bundle.
 
 It also checks that Vernacular.setup's target platform task names vernacular-ide.target's target.
 """
@@ -43,6 +44,7 @@ APPLICATIONS = {
     "com.humanfactor.emf.vernacular.examples.library": "Librarian",
     "com.humanfactor.emf.vernacular.examples.athenaeum": "Athenaeum",
 }
+CDO_SERVER = "com.humanfactor.emf.vernacular.cdo.server"
 TRANSACTION = "com.humanfactor.emf.vernacular.transaction"
 
 JRE = "org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-21"
@@ -61,6 +63,7 @@ BINDERY_P2 = "https://sdybiec.github.io/Bindery/p2/"
 BINDERY_UNITS = [
     "com.humanfactor.emf.bindery.feature.feature.group",
     "com.humanfactor.emf.bindery.engine.cdo.offline",
+    "com.humanfactor.emf.bindery.engine.cdo.server",
     "com.humanfactor.emf.bindery.engine.emfstore",
 ]
 
@@ -313,6 +316,18 @@ def application_launch(bundle: str) -> str:
     return launch_xml("org.eclipse.pde.ui.RuntimeWorkbench", attributes, [favorites()])
 
 
+def server_launch() -> str:
+    name = "CDO Development Server"
+    folder = f"${{workspace_loc}}/.metadata/.plugins/{CDO_SERVER}"
+    attributes = common_attributes(name, "runtime") + bundles_attributes(False) + [
+        attribute("string", "application", f"{CDO_SERVER}.application"),
+        attribute("boolean", "clearws", False),
+        attribute("string", "org.eclipse.jdt.launching.PROGRAM_ARGUMENTS", f"-folder &quot;{folder}&quot;"),
+        attribute("string", "org.eclipse.jdt.launching.VM_ARGUMENTS", ""),
+    ]
+    return launch_xml("org.eclipse.pde.ui.RuntimeWorkbench", attributes, [favorites()])
+
+
 def generated(root: Path) -> dict[Path, str]:
     files = {root / IDE_TARGET: ide_target(root)}
     for module in modules(root):
@@ -321,6 +336,8 @@ def generated(root: Path) -> dict[Path, str]:
             files[module / f"{module.name}.launch"] = test_launch(module.name, settings, False)
             if settings["transactional"] == "true":
                 files[module / f"{module.name} (transactional).launch"] = test_launch(module.name, settings, True)
+        if module.name == CDO_SERVER:
+            files[module / "CDO Development Server.launch"] = server_launch()
         if module.name in APPLICATIONS:
             files[module / f"{APPLICATIONS[module.name]}.launch"] = application_launch(module.name)
     return files

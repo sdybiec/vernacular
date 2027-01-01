@@ -184,7 +184,7 @@ jobs:
           install-check/eclipse/eclipse -nosplash -application org.eclipse.equinox.p2.director \
             -followReferences \
             -repository "file:$PWD/vernacular/releng/com.humanfactor.emf.vernacular.repository/target/repository" \
-            -installIU com.humanfactor.emf.vernacular.feature.feature.group,com.humanfactor.emf.vernacular.tools.feature.feature.group,com.humanfactor.emf.vernacular.transaction.feature.feature.group,com.humanfactor.emf.vernacular.diagram.feature.feature.group,com.humanfactor.emf.vernacular.cdo.feature.feature.group,com.humanfactor.emf.vernacular.cdo.offline.feature.feature.group,com.humanfactor.emf.vernacular.vellum.feature.feature.group,com.humanfactor.emf.vernacular.emfstore.feature.feature.group
+            -installIU com.humanfactor.emf.vernacular.feature.feature.group,com.humanfactor.emf.vernacular.tools.feature.feature.group,com.humanfactor.emf.vernacular.transaction.feature.feature.group,com.humanfactor.emf.vernacular.diagram.feature.feature.group,com.humanfactor.emf.vernacular.cdo.feature.feature.group,com.humanfactor.emf.vernacular.cdo.offline.feature.feature.group,com.humanfactor.emf.vernacular.cdo.server.feature.feature.group,com.humanfactor.emf.vernacular.vellum.feature.feature.group,com.humanfactor.emf.vernacular.emfstore.feature.feature.group
       - name: Build a generated application against the repository
         # Uses docs/vernacular.target, as an application developer would, then exports the
         # application as a product and starts it.

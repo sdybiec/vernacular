@@ -3,7 +3,9 @@
 Applications with `com.humanfactor.emf.vernacular.cdo.feature` open shared models from a
 [CDO](https://eclipse.dev/cdo/) server through Bindery's CDO engine: several users edit the same model,
 and each sees the others' commits as they arrive. Set up and run the server with CDO's own documentation;
-this page lists what Vernacular applications need from it.
+this page lists what Vernacular applications need from it. Developers have
+[a server of their own](../developers/application/shared-models.md#a-server-to-develop-with), which isn't for
+production.
 
 ## Connecting
 
@@ -29,8 +31,63 @@ What the repository keeps decides what users can do:
 | Branches: Switch, New and Merge Branch | Keep audits and branches (`supportingBranches`) |
 | To work offline against it (`cdo.offline.feature`) | Make object IDs on the client (`idGenerationLocation` `CLIENT`, so IDs are UUIDs) and keep audits and branches |
 
+| Duplicate keys refused, whatever application sends them | Commit one at a time (`serializeCommits`) and have Bindery's check (`keyCheck`) |
+| Find to search on the server | Nothing more, if the server has CDO's OCL query handler (`org.eclipse.emf.cdo.server.ocl`) |
+
 Checking a model out for offline work from any other repository fails with EDOC-109 and changes
 nothing. Online editing works with either setup. Offline work uses the repository's `MAIN` branch only.
+
+Decide this before the repository has data: a repository keeps the audits, branches and kind of IDs it was created
+with.
+
+### A cdo-server.xml with everything
+
+CDO's server reads its settings from `cdo-server.xml`, in its configuration folder. This one offers everything in the
+table, and asks users to sign in:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<cdoServer>
+
+  <acceptor type="tcp" listenAddr="0.0.0.0" port="2036"/>
+
+  <repository name="library">
+
+    <!-- History, branches and offline work -->
+    <property name="supportingAudits" value="true"/>
+    <property name="supportingBranches" value="true"/>
+    <property name="idGenerationLocation" value="CLIENT"/>
+
+    <!-- Duplicate keys refused -->
+    <property name="serializeCommits" value="true"/>
+    <keyCheck/>
+
+    <!-- Sign-in, with a line name=password for each user -->
+    <userManager type="file" description="@config/users.properties"/>
+
+    <store type="db">
+      <mappingStrategy type="horizontal"/>
+      <dbAdapter name="h2"/>
+      <dataSource class="org.h2.jdbcx.JdbcDataSource" URL="jdbc:h2:file:/var/lib/cdo/library"/>
+    </store>
+
+  </repository>
+
+</cdoServer>
+```
+
+- **Change the names**: the repository's, which is part of each document's address, and the database's folder.
+- **`keyCheck`** needs the bundles `com.humanfactor.emf.bindery.engine.cdo.server` and `com.humanfactor.emf.bindery.keys`
+  in the server. Vernacular's p2 repository has both, in
+  `com.humanfactor.emf.vernacular.cdo.server.feature`. CDO ignores the element without a word if they aren't there, so
+  try a duplicate key once.
+- **The users' file** holds the passwords as they are, so let only the server's account read it. Without
+  `userManager`, the server asks nobody to sign in.
+- **The connection isn't encrypted.** Keep the port inside a private network or a VPN, or use Net4j's SSL
+  acceptor, for which the application's developers give Bindery a connector.
+- **Another database**, such as PostgreSQL, needs its adapter and driver in the server, and its names in `dbAdapter`
+  and `dataSource`. See CDO's documentation. Vernacular is tested with H2.
+- **Back up** the database as its maker says; it holds every version of every model.
 
 ## Local copies
 
