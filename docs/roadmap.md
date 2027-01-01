@@ -727,6 +727,36 @@ Goal: a developer keeps a model in a CDO repository without learning CDO, and a 
 | ✅ | The generator's `cdo` and `offline` settings |
 | ✅ | Librarian's live editing, and the documentation |
 
+## Stage 47: Dependable CDO editing
+
+Goal: a lost connection, a crash or a server that stops answering costs a user of a shared model no work, and the application says what is going on. The design is in
+[customization.md](customization.md#stage-47-dependable-cdo-editing).
+
+| | |
+|---|---|
+| ✅ | Design note and roadmap for stages 47 and 48 |
+| ⬜ | Loose ends: access keys in the English menus, Athenaeum's rule messages in German, a generated CDO application used on a server in a test |
+| ⬜ | Bindery: the location dialog's tree named, and its texts translatable |
+| ⬜ | Bindery: a request ends when its connection is lost, so the window doesn't freeze |
+| ⬜ | Changes that arrive while a view reads: a test under load, and a fix if it fails |
+| ⬜ | Bars for a lost connection and lost locks, and commands disabled with the reason |
+| ⬜ | Uncommitted changes offered again after a crash |
+| ⬜ | Librarian, and the guide with a lost connection and a recovery |
+
+## Stage 48: EMFStore in the browser
+
+Goal: desktop and browser users share one EMFStore model. The design is in
+[customization.md](customization.md#stage-48-emfstore-in-the-browser).
+
+| | |
+|---|---|
+| ⬜ | Bindery: business keys in the browser's EMFStore engine |
+| ⬜ | `EmfStoreServers`, and EMFStore models in the browser's menus, conflict dialogs and overlays, with copies on the device |
+| ⬜ | Librarian on an EMFStore server, tested in CI with a desktop user and a browser user |
+| ⬜ | EMFStore: versions listed and read through the interface for web clients |
+| ⬜ | Bindery: history in the browser's EMFStore engine |
+| ⬜ | The History view on EMFStore models in the browser, and the documentation |
+
 ## Decisions
 
 - **The repository includes Bindery.** Vernacular's p2 repository ships Bindery, Cambium and
