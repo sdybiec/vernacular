@@ -111,6 +111,14 @@ final class CdoTestServer implements AutoCloseable {
 	/** Drops every client's connection and accepts no new ones, keeping the repository; not on the development server. */
 	void disconnect() {
 		LifecycleUtil.deactivate(JVMUtil.getAcceptor(container, name));
+		// It ends the clients' sessions on other threads, and releases their locks just after.
+		long end = System.nanoTime() + 20_000_000_000L;
+		while (sessions() > 0) {
+			if (System.nanoTime() > end) {
+				throw new IllegalStateException(sessions() + " sessions stay");
+			}
+			Thread.onSpinWait();
+		}
 	}
 
 	/** Accepts connections again after {@link #disconnect()}. */

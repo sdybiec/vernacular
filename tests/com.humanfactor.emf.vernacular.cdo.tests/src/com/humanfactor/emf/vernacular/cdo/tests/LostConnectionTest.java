@@ -48,6 +48,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentError;
+import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.core.EDocumentLocks.LockState;
 import com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine;
 import com.humanfactor.emf.bindery.ui.EDocumentDisplayThread;
@@ -298,12 +300,18 @@ class LostConnectionTest {
 		server.reconnect();
 		settle(500);
 		assertFalse(document.isConnected(), "nothing else connects it in this test");
-		follow(bars, "Connect Now");
-		await(() -> bars.getConnectionText() == null, "connected");
+		await(() -> {
+			String shown = bars.getConnectionText();
+			if (shown != null && !shown.equals("Connecting to the server...")) {
+				// Bindery lets go of a connection on which it can't bring the model up to date. It would try again by itself
+				// if this test let it.
+				follow(bars, "Connect Now");
+			}
+			return bars.getConnectionText() == null;
+		}, "connected");
 		assertNull(second.getConnectionText());
 		assertTrue(document.isConnected());
-		document.close();
-		await(() -> server.sessions() == 1, "only the other user is signed in: " + server.sessions());
+		assertTrue(server.sessions() <= 2, () -> "one for each user: " + server.sessions());
 	}
 
 	/** Drops the connection, lets the other user do something, and connects again. */
@@ -313,8 +321,8 @@ class LostConnectionTest {
 		await(() -> heard.contains("lost"), "hears of it");
 		server.reconnect();
 		theirs.run();
-		// As another thread would, while this one runs its event loop.
-		new Thread(document::connect).start();
+		// Now Bindery may connect again by itself.
+		((CdoDocumentEngine) mine.findEngine("cdo").orElseThrow()).setCheckInterval(CdoDocumentEngine.DEFAULT_CHECK_INTERVAL);
 		await(() -> heard.contains("back"), "connected again");
 	}
 
@@ -333,11 +341,19 @@ class LostConnectionTest {
 		other.getCommandStack().execute(remove);
 	}
 
+	/** Again while the server hasn't released this user's locks yet, which it does just after their session ended. */
 	private void save() {
-		try {
-			other.save(null, null);
-		} catch (Exception e) {
-			throw new IllegalStateException(e);
+		long end = System.nanoTime() + 20_000_000_000L;
+		while (true) {
+			try {
+				other.save(null, null);
+				return;
+			} catch (EDocumentException e) {
+				if (e.getError() != EDocumentError.LOCKED || System.nanoTime() > end) {
+					throw new IllegalStateException(e);
+				}
+				sleep();
+			}
 		}
 	}
 

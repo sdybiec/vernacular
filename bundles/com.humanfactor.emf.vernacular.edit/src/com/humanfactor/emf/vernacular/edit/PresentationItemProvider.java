@@ -17,6 +17,7 @@ import org.eclipse.emf.common.notify.Adapter;
 import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.edit.command.CommandParameter;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.IEditingDomainItemProvider;
@@ -32,6 +33,7 @@ import org.eclipse.emf.edit.provider.ITableItemFontProvider;
 import org.eclipse.emf.edit.provider.ITableItemLabelProvider;
 import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
 import org.eclipse.emf.edit.provider.ItemProviderDecorator;
+import org.eclipse.emf.edit.provider.ReflectiveItemProvider;
 import com.humanfactor.emf.vernacular.edit.Presentation.Grouping;
 
 /**
@@ -93,6 +95,11 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 
 	@Override
 	public Object getParent(Object object) {
+		if (object instanceof Resource && getDecoratedItemProvider() instanceof ReflectiveItemProvider) {
+			// A tree asked to show what isn't in it, such as what was selected in a model that closes, goes on to the
+			// file's parent. Reflective item providers adapt the file too, and fail on that.
+			return null;
+		}
 		Object parent = super.getParent(object);
 		return object instanceof EObject eObject ? factory.arrangedParent(eObject, parent) : parent;
 	}
