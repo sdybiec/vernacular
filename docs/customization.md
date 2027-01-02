@@ -3272,7 +3272,7 @@ desktop users already have to the browser.
 
 #### A lost connection
 
-Bindery tells listeners when a document's connection is lost, and when it is back and the document has caught up (`connectionChanged`). The user can go on editing meanwhile.
+Built. Bindery tells listeners when a document's connection is lost, and when it is back and the document has caught up (`connectionChanged`). The user can go on editing meanwhile.
 
 - **A bar says so.** At the top of the navigator, tables, forms and diagrams of that model: "The connection to the server is lost. You can keep editing until it is back." It goes away by itself. A short
   interruption shouldn't make it flash, so it shows only after two seconds without a connection.

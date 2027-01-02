@@ -121,6 +121,16 @@ protected ModelWorkbenchAdvisor createAdvisor() {
 - **File > Save on Server...** stores the open model in a repository (`Interaction.chooseToShare`) and goes on with it there, with an
   undo history of its own; the file stays as it was last saved. **Save As...** does the reverse, from a server to a file. In
   code, both are `ModelDocument.saveAs` with the other engine's URI.
+- **A lost connection** shows a bar above the navigator, tables, forms and diagrams of the model, after
+  two seconds and until it is back. Users can go on editing. Bindery connects again by itself, and
+  **Connect Now** in the bar tries at once. Meanwhile Lock, Unlock, the branch commands and History are
+  disabled with the reason; Commit, Save and Rollback aren't. The server releases a user's locks when
+  the connection goes. If another user locked or changed such an object before it was back, a second
+  bar names it until the user closes it, and **Show** selects it in the navigator. Put the bars above a
+  view of your own with `DocumentBars`: create the view's controls in its `getBody()` and call
+  `setDocument`. To show the events another way, listen for `DocumentListener.connectionChanged` and
+  `locksLost`, which come on the display thread; `ModelDocument.isConnected`, `whyDisconnected` and
+  `getLostLocks` tell the state, and `connect()`, called off the display thread, tries again.
 - **Lock and Unlock** are object actions on the shared model's objects, in context menus and as
   Eclipse commands like any other. Lock takes write locks on the selected objects, not their
   contents; Commit and Rollback release them, and Unlock does earlier. An object another user

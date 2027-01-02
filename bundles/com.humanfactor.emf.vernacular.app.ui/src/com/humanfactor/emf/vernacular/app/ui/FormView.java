@@ -63,7 +63,8 @@ public class FormView extends ViewPart implements IEditingDomainProvider {
 
 	@Override
 	public void createPartControl(Composite parent) {
-		pane = new ObjectFormPane(parent) {
+		DocumentBars bars = new DocumentBars(parent, getSite().getPage());
+		pane = new ObjectFormPane(bars.getBody()) {
 			@Override
 			protected Initialization getInitialization() {
 				return FormView.this.getInitialization();
@@ -82,6 +83,7 @@ public class FormView extends ViewPart implements IEditingDomainProvider {
 			@Override
 			protected void modelChanged(ModelDocument changed) {
 				actions.setDocument(changed);
+				bars.setDocument(changed);
 			}
 
 			@Override

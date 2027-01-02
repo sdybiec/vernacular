@@ -23,7 +23,7 @@ are the ones operators meet most:
 | EDOC-505 | Unknown user | The name, or add the user on the EMFStore server |
 | EDOC-506 | Access not changed | The message gives the server's reason |
 | EDOC-601 | Server unreachable | The server is running, its host and port, firewalls (CDO's port is 2036, EMFStore's and Vellum's 8080) |
-| EDOC-602 | Connection lost | The network, or whether the user's password changed; the user's uncommitted changes stay open. The next call connects again |
+| EDOC-602 | Connection lost | The network, or whether the user's password changed; the user's uncommitted changes stay open. For CDO models, a bar above the model says so after two seconds; the application connects again by itself, at most 30 seconds apart, and **Connect Now** in the bar tries at once. If the password was refused, it stops trying until the user chooses that |
 | EDOC-604 | In maintenance | The server isn't taking changes to the project; the message gives the reason. Changes stay in the local copy |
 | EDOC-701 | Commit refused | Another user committed conflicting changes; the user resolves them in the conflict dialog |
 | EDOC-702 | Merge needed | Update or Sync found conflicts; the user resolves them with Resolve Conflicts.... It may be only that several objects have the same key; the user chooses which to keep, or combines them |

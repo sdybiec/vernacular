@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -30,10 +31,18 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.jface.action.ActionContributionItem;
 import org.eclipse.jface.dialogs.InputDialog;
+import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.net4j.connector.ConnectorException;
+import org.eclipse.net4j.connector.IConnector;
+import org.eclipse.net4j.util.lifecycle.LifecycleUtil;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Link;
 import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.IWorkbenchPage;
@@ -43,16 +52,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import com.humanfactor.emf.bindery.core.EDocumentLocks.LockState;
 import com.humanfactor.emf.vernacular.app.DocumentDomains;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.BranchActions;
+import com.humanfactor.emf.vernacular.app.ui.FormView;
 import com.humanfactor.emf.vernacular.app.ui.HistoryView;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices.Outcome;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictResolver;
 import com.humanfactor.emf.vernacular.cdo.server.DevelopmentServer;
 import com.humanfactor.emf.vernacular.cdo.ui.SharedModels;
+import com.humanfactor.emf.vernacular.diagram.ui.OpenDiagramItems;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.examples.library.Library;
 import com.humanfactor.emf.vernacular.examples.library.LibraryNavigator;
@@ -79,6 +91,9 @@ class LibrarianLiveTest {
 	Path folder;
 
 	private DevelopmentServer server;
+	/** What Sam's engine reaches the server with, and whether it can. */
+	private volatile IConnector connector;
+	private volatile boolean unplugged;
 	private URI uri;
 	private DocumentDomains domains;
 	private EDocumentEngines mine;
@@ -102,8 +117,13 @@ class LibrarianLiveTest {
 	void setUp() throws Exception {
 		server = DevelopmentServer.startInMemory();
 		uri = server.getDocumentURI("branch.library");
-		mine = engines();
-		theirs = engines();
+		mine = engines((container, address) -> {
+			if (unplugged) {
+				throw new ConnectorException("Unplugged");
+			}
+			return connector = CdoDocumentEngine.TCP.connect(container, address);
+		});
+		theirs = engines(CdoDocumentEngine.TCP);
 		document.setEngines(mine);
 		// Transactional domains can't follow other users' changes.
 		domains = document.getDomains();
@@ -116,6 +136,7 @@ class LibrarianLiveTest {
 	void tearDown() throws Exception {
 		shared().setConflictResolver(ConflictResolver.dialog());
 		IWorkbenchPage page = page();
+		page.closeAllEditors(false);
 		if (page.findView(HistoryView.ID) != null) {
 			page.hideView(page.findView(HistoryView.ID));
 		}
@@ -133,9 +154,9 @@ class LibrarianLiveTest {
 		server.close();
 	}
 
-	private static EDocumentEngines engines() {
+	private static EDocumentEngines engines(CdoDocumentEngine.Connector connector) {
 		EDocumentEngines engines = new EDocumentEngines();
-		engines.register(new CdoDocumentEngine(() -> engines, CdoDocumentEngine.TCP), "cdo");
+		engines.register(new CdoDocumentEngine(() -> engines, connector), "cdo");
 		engines.register(new XmiDocumentEngine(() -> engines), "file");
 		return engines;
 	}
@@ -373,5 +394,103 @@ class LibrarianLiveTest {
 		assertTrue(titles(dana.getRoot()).contains("Walden"));
 		document.close();
 		assertEquals(List.of(), document.getValidation().getTracker().getObjectsWithProblems());
+	}
+
+	/** CDO's objects can't be read any more once their model is closed, not even by the menus' Cut. */
+	@Test
+	void theModelClosesWhileABookIsSelected() throws Exception {
+		share();
+		document.close();
+		ok(document.open(uri));
+		settle();
+		LibraryNavigator navigator = (LibraryNavigator) page().findView(LibraryNavigator.ID);
+		page().activate(navigator);
+		navigator.showTab(navigator.getTabs().get(1));
+		navigator.getViewer().setSelection(new StructuredSelection(book(document.getRoot(), "Dune")), true);
+		navigator.getOpenInTableAction().run();
+		settle();
+
+		document.close();
+		settle();
+		assertTrue(navigator.getViewer().getStructuredSelection().isEmpty());
+		assertEquals("Librarian", windowTitle());
+	}
+
+	/** The texts of the bars that can be seen, which are links, as users read them. */
+	private static List<String> bars(Control in, String message) {
+		List<String> texts = new ArrayList<>();
+		if (in instanceof Link link && link.isVisible() && link.getSize().y > 0 && link.getText().contains(message)) {
+			texts.add(link.getText().replaceAll("<[^>]*>", ""));
+		}
+		if (in instanceof Composite composite) {
+			for (Control child : composite.getChildren()) {
+				texts.addAll(bars(child, message));
+			}
+		}
+		return texts;
+	}
+
+	private static List<String> bars(String message) {
+		return bars(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell(), message);
+	}
+
+	@Test
+	void aLostConnectionAndALostLockShowAboveTheModel() throws Exception {
+		share();
+		EObject dune = book(document.getRoot(), "Dune");
+		EObject emma = book(document.getRoot(), "Emma");
+		LibraryNavigator navigator = (LibraryNavigator) page().findView(LibraryNavigator.ID);
+		page().activate(navigator);
+		navigator.showTab(navigator.getTabs().get(1));
+		page().showView(FormView.ID);
+		page().activate(navigator);
+		navigator.getViewer().setSelection(new StructuredSelection(dune), true);
+		navigator.getOpenInTableAction().run();
+		settle();
+		action("Lock", dune).perform(document.getEditingDomain(), List.of(dune));
+
+		unplugged = true;
+		LifecycleUtil.deactivate(connector);
+		String lost = "The connection to the server is lost. You can keep editing until it is back.  Connect Now";
+		await("the bars", () -> !bars("connection to the server").isEmpty());
+		assertEquals(List.of(lost, lost, lost), bars("connection to the server"), "navigator, table and form");
+		((ActionContributionItem) OpenDiagramItems.items(page(), document, document.getRoot()).getItems()[0]).getAction()
+				.run();
+		settle();
+		assertEquals(List.of(lost, lost, lost), bars("connection to the server"), "navigator, diagram and form");
+		assertFalse(shared().getHistoryAction().isEnabled());
+		assertEquals("The connection to the server of branch is lost.",
+				action("Lock", emma).whyDisabled(List.of(emma)));
+		set(document.getEditingDomain(), emma, "title", "Emma (1815)");
+
+		// Dana can change Dune now, since the server released Sam's lock.
+		await("the lock's release", () -> dana.getLocks().getLockState(book(dana.getRoot(), "Dune")) == LockState.NONE);
+		set(dana.getEditingDomain(), book(dana.getRoot(), "Dune"), "title", "Dune Messiah");
+		dana.save(null, null);
+		unplugged = false;
+		await("the connection", () -> bars("connection to the server").isEmpty());
+		await("the lost lock", () -> !bars("no longer have").isEmpty());
+		assertEquals(3, bars("You no longer have the lock on Dune Messiah. Another user").size());
+		shared().getCommitAction().run();
+		assertFalse(document.isDirty());
+
+		navigator.getViewer().setSelection(new StructuredSelection(emma), true);
+		page().activate(page().getActiveEditor());
+		follow(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell(), "show");
+		assertEquals(dune, navigator.getViewer().getStructuredSelection().getFirstElement());
+		follow(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell(), "close");
+		assertEquals(List.of(), bars("no longer have"));
+	}
+
+	private static boolean follow(Control in, String href) {
+		if (in instanceof Link link && link.isVisible() && link.getText().contains("href=\"" + href + "\"")) {
+			Event event = new Event();
+			event.text = href;
+			link.notifyListeners(SWT.Selection, event);
+			settle();
+			return true;
+		}
+		return in instanceof Composite composite
+				&& Arrays.stream(composite.getChildren()).anyMatch(child -> follow(child, href));
 	}
 }

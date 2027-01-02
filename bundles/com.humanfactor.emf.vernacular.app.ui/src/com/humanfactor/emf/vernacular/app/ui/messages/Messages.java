@@ -86,6 +86,18 @@ public final class Messages extends NLS {
 	public static String DocumentActions_save;
 	public static String DocumentActions_saveAs;
 	public static String DocumentActions_saveFailed;
+	public static String DocumentBars_and;
+	public static String DocumentBars_andMore;
+	public static String DocumentBars_close;
+	public static String DocumentBars_connectNow;
+	public static String DocumentBars_connecting;
+	public static String DocumentBars_deletedLocksLost;
+	public static String DocumentBars_lockLost;
+	public static String DocumentBars_locksLost;
+	public static String DocumentBars_lost;
+	public static String DocumentBars_lostReadOnly;
+	public static String DocumentBars_show;
+	public static String DocumentBars_stillLost;
 	public static String DocumentEditor_saveFailed;
 	public static String DocumentFind_find;
 	public static String DocumentSaveable_model;

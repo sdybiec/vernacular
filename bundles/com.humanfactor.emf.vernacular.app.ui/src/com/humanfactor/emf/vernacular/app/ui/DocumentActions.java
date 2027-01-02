@@ -98,6 +98,11 @@ public class DocumentActions {
 		public void dirtyChanged(ModelDocument changed, boolean dirty) {
 			update();
 		}
+
+		@Override
+		public void connectionChanged(ModelDocument changed) {
+			update();
+		}
 	};
 
 	/**
@@ -361,7 +366,7 @@ public class DocumentActions {
 		saveAction.setEnabled(document.isOpen() && document.isDirty());
 		saveAsAction.setEnabled(document.isOpen());
 		closeAction.setEnabled(document.isOpen());
-		enable(historyAction, document.whyMissing(ServerFeature.HISTORY));
+		enable(historyAction, document.whyUnavailable(ServerFeature.HISTORY));
 		findAction.setEnabled(document.isOpen());
 		importAction.setEnabled(document.isOpen() && !document.getImporters().isEmpty());
 		exportAction.setEnabled(document.isOpen() && !document.getExporters().isEmpty());

@@ -20,6 +20,7 @@ public final class Messages extends NLS {
 	public static String ModelDocument_branchNotShown;
 	public static String ModelDocument_commitFirst;
 	public static String ModelDocument_createdBranch;
+	public static String ModelDocument_disconnected;
 	public static String ModelDocument_fileBranches;
 	public static String ModelDocument_fileHistory;
 	public static String ModelDocument_import;

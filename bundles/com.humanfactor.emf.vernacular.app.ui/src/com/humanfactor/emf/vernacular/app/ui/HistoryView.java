@@ -154,6 +154,11 @@ public class HistoryView extends ViewPart {
 		public void changedByOthers(ModelDocument changed) {
 			reload();
 		}
+
+		@Override
+		public void connectionChanged(ModelDocument changed) {
+			reload();
+		}
 	};
 
 	@Override
@@ -307,15 +312,19 @@ public class HistoryView extends ViewPart {
 		}
 		List<EDocumentCommit>[] commits = new List[1];
 		EDocumentException[] failure = new EDocumentException[1];
-		BusyIndicator.showWhile(viewer.getControl().getDisplay(), () -> {
-			try {
-				commits[0] = element == null ? history.getCommits(null) : history.getCommits(element, null);
-			} catch (EDocumentException e) {
-				failure[0] = e;
-			}
-		});
-		if (failure[0] != null) {
-			String reason = failure[0].getDiagnostic().getMessage();
+		// Without a connection, asking would make the window wait each time another object is selected.
+		String reason = document.whyDisconnected();
+		if (reason == null) {
+			BusyIndicator.showWhile(viewer.getControl().getDisplay(), () -> {
+				try {
+					commits[0] = element == null ? history.getCommits(null) : history.getCommits(element, null);
+				} catch (EDocumentException e) {
+					failure[0] = e;
+				}
+			});
+			reason = failure[0] == null ? null : failure[0].getDiagnostic().getMessage();
+		}
+		if (reason != null) {
 			if (listedDocument == document && listedElement == element && !getCommits().isEmpty()) {
 				setContentDescription(NLS.bind(Messages.HistoryView_asLastListed, title(), reason));
 			} else {
